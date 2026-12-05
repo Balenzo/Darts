@@ -1,0 +1,48 @@
+# Bal Enzo Darts V7.0
+
+Installeer dit pakket op de bestaande Bal Enzo Darts-hosting en Supabase-database. De app gebruikt dezelfde publieke projectconfiguratie en ADO-worker als V6.2. Bewaar een kopie van je huidige webbestanden en maak een databaseback-up. Voer de installatie bij voorkeur eerst uit op een testkopie.
+
+## 1. Supabase voorbereiden
+
+1. Open in Supabase de **SQL Editor** en voer `supabase/sql/controle-installatie.sql` uit. Controleer of bord 1 en 2 actief zijn. De query toont welke bestaande databasefuncties de app nodig heeft. Als alleen de `app_get_…`-functies ontbreken, voer dan `bestaande-app-rpcs.sql` uit. Als de ladderfuncties nog de oude deelnemerslimiet gebruiken, zijn `bestaande-ladder-generator.sql` en daarna `bestaande-ladder-onbeperkt.sql` de eerder gebruikte updates. Als er andere functies ontbreken, herstel dan eerst de bestaande databasebasis uit je back-up of eerdere installatie. Herhaal de controle.
+2. Voer `supabase/sql/v7.sql` uit. Dit voegt de V7-functies voor tabletregistratie, toestelbeheer en het stoppen van training toe. Profielbewerking blijft beperkt tot voornaam, achternaam, weergavenaam en foto. ADO koppelen verloopt via de bestaande databasefunctie.
+3. Controleer in **Integrations → Cron** of de ladder- en leagueplanners en het vrijgeven van verlopen reserveringen al ingepland zijn. Schakel Cron in als dat nodig is. Voor ontbrekende taken kun je `supabase/sql/planning.sql` gebruiken. De competitieprocedures rekenen de speeldatum in Belgische tijd.
+4. Via **Beheer → Clubspelers** voeg je spelers toe of importeer je ADO-clubspelers. Via **Accounts** koppel je hun login aan hun clubprofiel. Stel PIN-codes in via **PIN-beheer**. Gekoppelde spelers kunnen hun eigen viercijferige PIN ook instellen via **Mijn profiel**.
+
+## 2. Pushmeldingen configureren
+
+Push vereist HTTPS. Voor iPhone en iPad moet de speler de webapp installeren via **Zet op beginscherm**, die versie openen en meldingen inschakelen via **Mijn profiel**.
+
+1. Voer `supabase/sql/push.sql` uit. Het installeert een verzendwachtrij met automatische herpogingen.
+2. Genereer één VAPID-sleutelpaar via `npx web-push generate-vapid-keys`. Zet alleen de publieke sleutel in `push-config.js`.
+3. Maak in **Edge Functions → Secrets** de volgende geheimen aan. Bewaar de privésleutel en het verzendgeheim uitsluitend op de server.
+
+   | Naam | Waarde |
+   | --- | --- |
+   | `DARTS_PUSH_PUBLIC_KEY` | De publieke VAPID-sleutel uit stap 2 |
+   | `DARTS_PUSH_PRIVATE_KEY` | De private VAPID-sleutel uit stap 2 |
+   | `DARTS_PUSH_SUBJECT` | Je contactadres met `mailto:` ervoor |
+   | `DARTS_PUSH_SECRET` | Een nieuw willekeurig geheim. Gebruik bijvoorbeeld `openssl rand -hex 32`. |
+
+4. Voer in de uitgepakte pakketmap `supabase login` uit en daarna `supabase functions deploy darts-push --project-ref yqrmubeihisuasgnvahn`. De meegeleverde configuratie gebruikt de eigen servercontrole op het verzendgeheim voor deze functie.
+5. Voeg in Supabase **Vault** de geheimen `darts_push_url` en `darts_push_secret` toe. Gebruik als URL `https://yqrmubeihisuasgnvahn.supabase.co/functions/v1/darts-push` en als waarde voor `darts_push_secret` hetzelfde willekeurige geheim uit stap 3. Schakel **Cron** en **pg_net** in en voer `supabase/sql/push-planning.sql` uit. De verzender verwerkt de wachtrij elke minuut.
+6. Laat twee testspelers meldingen inschakelen. Verstuur en aanvaard een challenge. Controleer ontvangst op het vergrendelde scherm en controleer of aantikken de challengepagina opent.
+
+Supabase-documentatie over de [planning van Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions) en [beveiliging van Edge Functions](https://supabase.com/docs/guides/functions/auth).
+
+## 3. Webapp publiceren en iPads koppelen
+
+1. Publiceer alle HTML-, CSS-, JavaScript-, manifest- en afbeeldingsbestanden uit de hoofdmap. Gebruik dezelfde URL als voor V6.2. De map `supabase` en deze handleiding zijn installatiebestanden en hoeven niet op je openbare hosting.
+2. Open **Beheer → Tablets** op je eigen toestel en maak een eenmalige code voor bord 1. Open de webapp op de eerste iPad, bij voorkeur vanuit het beginscherm met Safari. Meld je daar aan als beheerder, ga naar **Beheerderspaneel → Tablets → Scorebordtablet openen** en voer de code in.
+3. Herhaal op iPad 2 met de code voor bord 2. Beide iPads onthouden hun bord en hervatten een actieve wedstrijd na opnieuw openen. Gebruik een vervangcode als je een lopende wedstrijd moet overzetten naar een andere iPad.
+4. **Beheer · Uitgang** vereist een persoonlijke zescijferige beheerders-PIN. Na een correcte PIN blijft de beheerder vijf minuten buiten de scorebordweergave. Beheeracties blijven een geldige accountlogin vereisen. Voor een vergrendeling van de iPad zelf zet je daarnaast **Begeleide toegang** aan in iPadOS en start je die in de webapp. De app-PIN regelt alleen de uitgang binnen de app.
+5. Configureer de ladder met een handmatige startranking en de bestaande ronde-instellingen. De planner maakt de koppelingen. Gebruik voor de Bal Enzo League het afgesproken formaat van vier reeksen met elk acht spelers. Maak de reeksen aan en deel de spelers in via **Beheer → League**.
+
+## Gecontroleerd en nog te testen
+
+- De mobiele routes, ADO-weergave, beheerdersregistratie, PIN-fouten, dubbel bevestigen, hervatten na herladen, vrij spelen en de beveiligde uitgang zijn doorlopen in Chromium met gesimuleerde Supabase- en ADO-antwoorden.
+- De migraties en databaseflows zijn uitgevoerd in een lokale PostgreSQL-reconstructie van de bestaande export. De SQL-controles voor beide competitievormen en het scorebord staan in de map `supabase/sql`. Draai ze per bestand op een testkopie. De controle voor de tablet verwacht een vrij bord zonder actieve tabletregistratie.
+- De ladderstresstest koppelde lokaal 100 spelers in twee rondes van 50 wedstrijden, met geldige rankingafstanden en zonder herhalingen. De lokale looptijden waren 13,8 en 13,4 seconden. Dat ligt boven de streeftijd van 10 seconden in het controlescript. Meet die timing opnieuw op Supabase.
+- Controleer na installatie op de echte database een officiële ladder- en leaguewedstrijd en een challenge van aanvaarding tot uitslag. Bevestig op beide iPads met de juiste spelers-PIN, controleer live scores op een smartphone en kijk of ladderpositie, leaguepunten en historiek na de uitslag correct wijzigen.
+- Probeer op beide iPads de verkeerde PIN, de PIN-blokkering, pauze, herstel na wifi-uitval en een volledige herstart. Test gastmodus, training met statistieken en de beheerdersuitgang met Begeleide toegang.
+- Test pushbezorging op een echte iPhone en Android. Open ook opnieuw de ADO-standen, persoonlijke uitslagen en wedstrijdinfo van Bull-Enzo en Barbruurs met de live worker. De productieomgeving, de fysieke iPads en de pushbezorging zijn vanuit de ontwikkelomgeving niet geverifieerd.
