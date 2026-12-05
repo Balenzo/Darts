@@ -86,3 +86,7 @@
 .practice-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .7rem; }
 .practice-settings label { margin:.2rem 0; }
 [data-practice] .auth-primary { width:100%; margin-top:.7rem; }
+
+.signup-season { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.65rem 0; border-top:1px solid #31465c; }
+.signup-season div { min-width:0; overflow-wrap:anywhere; }
+.signup-season small { display:block; margin-top:.15rem; }

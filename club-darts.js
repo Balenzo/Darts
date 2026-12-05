@@ -84,6 +84,46 @@ async function renderClubDarts(route) {
 }
 
 async function competitionView(root, competition) {
+  if (competition === 'league') return competitionResults(root,competition);
+  const signup = document.createElement('section');
+  signup.className = 'darts-card';
+  const results = document.createElement('div');
+  root.replaceChildren(signup,results);
+  await renderSeasonSignup(signup,competition,() => competitionResults(results,competition));
+  await competitionResults(results,competition);
+}
+
+async function renderSeasonSignup(root,competition,onChange,notice='') {
+  try {
+    const data = await dartsRpc('app_get_signup_seasons',{p_competition:competition});
+    if (!root.isConnected) return;
+    root.innerHTML = '<h2>Mijn inschrijvingen</h2><p data-message role="status">'+esc(notice)+'</p>';
+    if (!data.linked) {
+      root.insertAdjacentHTML('beforeend','<p>Laat je account eenmalig koppelen aan je clubspelersprofiel.</p>');
+      return;
+    }
+    const seasons = data.seasons.filter(season=>season.can_join || season.enrolled);
+    root.insertAdjacentHTML('beforeend', seasons.map(season=>`<section class="signup-season">
+      <div><b>${esc(season.name)}</b><small>${season.status === 'draft' ? 'Start ' + esc(dateLabel(season.start_date)) : 'Actief'}
+      ${season.division ? ' · ' + esc(season.division) : ''}${season.enrolled ? ' · Ingeschreven' : ''}</small></div>
+      <button data-signup="${esc(season.id)}" data-join="${!season.enrolled}">${season.enrolled ? 'Uitschrijven' : 'Inschrijven'}</button>
+    </section>`).join('') || '<p>Er zijn momenteel geen open inschrijvingen.</p>');
+    bindDartsAction(root,'[data-signup]',async value => {
+      const joining = value.join === 'true';
+      if (!joining && !confirm('Uitschrijven voor dit seizoen? Je geplande wedstrijden in dit seizoen worden geannuleerd.')) return;
+      const result = await dartsRpc('app_set_my_season_signup',{p_season_id:value.signup,p_join:joining});
+      const message = joining ? 'Je bent ingeschreven.' : 'Je bent uitgeschreven.' +
+        (result.cancelled_matches ? ' Geannuleerde wedstrijden: '+result.cancelled_matches+'.' : '');
+      await renderSeasonSignup(root,competition,onChange,message);
+      await onChange();
+    });
+  } catch (error) {
+    if (root.isConnected) root.textContent = error.message.includes('app_get_signup_seasons')
+      ? 'Zelf inschrijven is nog niet geactiveerd.' : error.message;
+  }
+}
+
+async function competitionResults(root, competition) {
   const {seasons} = await dartsRpc('app_get_competition_seasons');
   const relevant = seasons.filter(s => s.competition === competition);
   if (!relevant.length) {

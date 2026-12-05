@@ -4,6 +4,9 @@ CREATE OR REPLACE FUNCTION public.admin_delete_club_player(p_player_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
+DECLARE
+  linked_table text;
+  linked_data text;
 BEGIN
   IF auth.uid() IS NULL OR NOT coalesce(public.is_darts_admin(),false) THEN
     RAISE EXCEPTION 'Geen beheerdersrechten.';
@@ -23,7 +26,20 @@ BEGIN
     DELETE FROM public.player_pins WHERE player_id = p_player_id;
     DELETE FROM public.club_players WHERE id = p_player_id;
   EXCEPTION WHEN foreign_key_violation THEN
-    RAISE EXCEPTION 'Deze speler heeft gekoppelde wedstrijden, inschrijvingen of historiek. Zet de speler op inactief om die gegevens te bewaren.';
+    GET STACKED DIAGNOSTICS linked_table = TABLE_NAME;
+    linked_data := CASE linked_table
+      WHEN 'darts_matches' THEN 'wedstrijden'
+      WHEN 'challenges' THEN 'challenges'
+      WHEN 'ladder_entries' THEN 'een dartsladderinschrijving'
+      WHEN 'ladder_round_players' THEN 'dartsladderrondes'
+      WHEN 'ladder_rank_history' THEN 'rankinghistoriek'
+      WHEN 'league_entries' THEN 'een League-inschrijving'
+      WHEN 'league_final_standings' THEN 'een League-eindklassement'
+      WHEN 'match_confirmations' THEN 'wedstrijdbevestigingen'
+      WHEN 'darts_match_disputes' THEN 'wedstrijdgeschillen'
+      ELSE 'andere gegevens'
+    END;
+    RAISE EXCEPTION 'Definitief verwijderen kan niet. Deze speler is nog gekoppeld aan %. Ook inactieve spelers behouden die koppeling.', linked_data;
   END;
 
   INSERT INTO public.darts_admin_audit (admin_id, action, details)
