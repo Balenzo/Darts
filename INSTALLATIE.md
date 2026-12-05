@@ -1,8 +1,16 @@
-# Bal Enzo Darts V7.1
+# Bal Enzo Darts V7.2
+
+## Updaten vanaf V7.1
+
+1. Voer `supabase/sql/v7.2-speler-verwijderen.sql` uit in de Supabase SQL Editor.
+2. Vervang `admin.js` en `sw.js` en vernieuw het beheerderspaneel.
+3. Open **Beheer → Clubspelers → Speler definitief verwijderen**. Kies de speler en bevestig. Dit verwijdert de clubspeler en diens spelers-PIN. Het loginaccount blijft bestaan. Voor een speler met wedstrijden, inschrijvingen of historiek gebruik je **Speler wijzigen → Actief → Nee**.
+
+Een verwijderde ADO-speler kan bij een volgende ADO-import opnieuw worden toegevoegd.
 
 ## Updaten vanaf V7.0
 
-1. Voer in de Supabase SQL Editor één keer `supabase/sql/v7.1-inschrijvingen.sql` uit.
+1. Voer in de Supabase SQL Editor `supabase/sql/v7.1-inschrijvingen.sql` en daarna `supabase/sql/v7.2-speler-verwijderen.sql` uit.
 2. Vervang op je hosting `admin.js`, `admin.css`, `tablet.js`, `style.css` en `sw.js` door de versies uit dit pakket. Als je in V7.0 een publieke VAPID-sleutel hebt ingesteld, bewaar je je bestaande `push-config.js`.
 3. Sluit de webapp op de iPads en open ze opnieuw om de nieuwe versie te laden.
 4. Ga naar **Beheer → Dartsladder of League → Seizoen → Spelers toevoegen**. Zoek en vink spelers aan. Bij League kies je ook een reeks en zie je meteen hoeveel plaatsen vrij zijn. Nieuwe ladderspelers komen in de volgorde waarin je ze aanvinkt onderaan. Via **Inschrijving wijzigen** of **Speler indelen** kun je een bestaande inschrijving aanpassen.
@@ -18,7 +26,7 @@ Installeer dit pakket op de bestaande Bal Enzo Darts-hosting en Supabase-databas
 
 1. Open in Supabase de **SQL Editor** en voer `supabase/sql/controle-installatie.sql` uit. Controleer of bord 1 en 2 actief zijn. De query toont welke bestaande databasefuncties de app nodig heeft. Als alleen de `app_get_…`-functies ontbreken, voer dan `bestaande-app-rpcs.sql` uit. Als de ladderfuncties nog de oude deelnemerslimiet gebruiken, zijn `bestaande-ladder-generator.sql` en daarna `bestaande-ladder-onbeperkt.sql` de eerder gebruikte updates. Als er andere functies ontbreken, herstel dan eerst de bestaande databasebasis uit je back-up of eerdere installatie. Herhaal de controle.
 2. Voer `supabase/sql/v7.sql` uit. Dit voegt de V7-functies voor tabletregistratie, toestelbeheer en het stoppen van training toe. Profielbewerking blijft beperkt tot voornaam, achternaam, weergavenaam en foto. ADO koppelen verloopt via de bestaande databasefunctie.
-   Voer daarna ook `supabase/sql/v7.1-inschrijvingen.sql` uit.
+   Voer daarna `supabase/sql/v7.1-inschrijvingen.sql` en `supabase/sql/v7.2-speler-verwijderen.sql` uit.
 3. Controleer in **Integrations → Cron** of de ladder- en leagueplanners en het vrijgeven van verlopen reserveringen al ingepland zijn. Schakel Cron in als dat nodig is. Voor ontbrekende taken kun je `supabase/sql/planning.sql` gebruiken. De competitieprocedures rekenen de speeldatum in Belgische tijd.
 4. Via **Beheer → Clubspelers** voeg je spelers toe of importeer je ADO-clubspelers. Via **Accounts** koppel je hun login aan hun clubprofiel. Stel PIN-codes in via **PIN-beheer**. Gekoppelde spelers kunnen hun eigen viercijferige PIN ook instellen via **Mijn profiel**.
 

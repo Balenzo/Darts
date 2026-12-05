@@ -20,7 +20,9 @@ const modules=[['players','Clubspelers','Toevoegen, wijzigen en importeren'],['a
 async function open(key){const ticket=++generation;current=key;tiles.hidden=true;detail.hidden=false;detail.replaceChildren();button('‹ Beheerdersdashboard',home);detail.append(el('h2',modules.find(m=>m[0]===key)?.[1]||key));const p=el('section');detail.append(p);try{await requireAdmin();if(ticket!==generation)return;await handlers[key](p);}catch(e){p.append(el('p',e.message||String(e)));}window.scrollTo(0,0);}
 function home(){generation++;current='';detail.hidden=true;detail.replaceChildren();tiles.hidden=false;}
 const handlers={
-players:async p=>{const rows=await playerRows();table(rows,[['display_name','Naam'],['active','Actief'],['ado_player_id','ADO'],['profile_id','Account']],p);button('ADO-spelers importeren',()=>action('admin_import_ado_players',{},'ADO-spelers importeren?'),p);form('Nieuwe speler',[['first','Voornaam'],['last','Achternaam']],v=>action('admin_save_club_player',{p_first_name:v.first,p_last_name:v.last}),p);if(rows.length)form('Speler wijzigen',[select('id','Speler',playerOpts(rows)),['first','Voornaam'],['last','Achternaam'],select('active','Actief',yes)],v=>action('admin_save_club_player',{p_player_id:v.id,p_first_name:v.first,p_last_name:v.last,p_active:bool(v.active)},'Speler wijzigen?'),p);},
+players:async p=>{const rows=await playerRows();table(rows,[['display_name','Naam'],['active','Actief'],['ado_player_id','ADO'],['profile_id','Account']],p);button('ADO-spelers importeren',()=>action('admin_import_ado_players',{},'ADO-spelers importeren?'),p);form('Nieuwe speler',[['first','Voornaam'],['last','Achternaam']],v=>action('admin_save_club_player',{p_first_name:v.first,p_last_name:v.last}),p);if(rows.length){form('Speler wijzigen',[select('id','Speler',playerOpts(rows)),['first','Voornaam'],['last','Achternaam'],select('active','Actief',yes)],v=>action('admin_save_club_player',{p_player_id:v.id,p_first_name:v.first,p_last_name:v.last,p_active:bool(v.active)},'Speler wijzigen?'),p);
+  renderPlayerDeletion(p,rows);
+}},
 accounts:async p=>{const rows=await playerRows(),accounts=(await rpc('admin_get_unlinked_accounts')).accounts;table(await read('profiles','display_name,first_name,last_name,role,ado_player_id'),[['display_name','Naam'],['role','Rol'],['ado_player_id','ADO']],p);table(accounts,[['display_name','Niet gekoppeld'],['profile_id','Account-ID']],p);if(rows.length&&accounts.length)form('Account koppelen',[select('player','Speler',playerOpts(rows)),select('account','Account',accounts.map(a=>[a.profile_id||a.id,a.display_name]))],v=>action('admin_link_player_account',{p_player_id:v.player,p_profile_id:v.account}),p);if(rows.length)form('Account ontkoppelen',[select('player','Speler',playerOpts(rows)),['reason','Reden']],v=>action('admin_unlink_player_account',{p_player_id:v.player,p_reason:v.reason},'Account ontkoppelen?'),p);},
 pins:async p=>{p.append(el('p','PIN-codes zijn niet uitleesbaar. Je kunt ze opnieuw instellen.'));form('Eigen beheerders-PIN',[['adminpin','Nieuwe 6-cijferige PIN','password']],v=>action('set_admin_pin',{p_pin:v.adminpin},'Eigen PIN vervangen?'),p);const rows=await playerRows();if(rows.length)form('Spelers-PIN',[select('id','Speler',playerOpts(rows)),['pin','Nieuwe 4-cijferige PIN','password']],v=>action('set_player_pin',{p_player_id:v.id,p_pin:v.pin},'Spelers-PIN vervangen?'),p);},
 ladder:p=>seasonModule(p,'ladder'),league:p=>seasonModule(p,'league'),
@@ -157,4 +159,42 @@ function bulkEnroll(parent, season, management, players) {
   };
   parent.append(formEl);
   paint();
+}
+
+
+function renderPlayerDeletion(parent, players) {
+  const panel = el('details');
+  panel.className = 'panel';
+  panel.append(el('summary','Speler definitief verwijderen'));
+  panel.append(el('p','Voor spelers zonder gekoppelde wedstrijden, inschrijvingen of historiek. Een gekoppeld loginaccount blijft bestaan.'));
+  const label = el('label','Clubspeler');
+  const picker = el('select');
+  const placeholder = el('option','Kies een speler');
+  placeholder.value = '';
+  picker.append(placeholder);
+  for (const player of players) {
+    const option = el('option',player.display_name);
+    option.value = player.player_id;
+    picker.append(option);
+  }
+  label.append(picker);
+  panel.append(label);
+  const remove = button('Definitief verwijderen',async () => {
+    const player = players.find(row => row.player_id === picker.value);
+    if (!player || !confirm(player.display_name + ' definitief verwijderen uit de clubspelerslijst?')) return;
+    picker.disabled = true;
+    try {
+      await rpc('admin_delete_club_player',{p_player_id:player.player_id});
+    } catch (error) {
+      if (error.code === 'PGRST202') throw Error('Voer eerst v7.2-speler-verwijderen.sql uit in Supabase.');
+      throw error;
+    } finally {
+      picker.disabled = false;
+    }
+    await open('players');
+    statusEl.textContent = player.display_name + ' is definitief verwijderd.';
+  },panel);
+  remove.disabled = true;
+  picker.onchange = () => { remove.disabled = !picker.value; };
+  parent.append(panel);
 }
