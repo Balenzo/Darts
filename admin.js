@@ -59,6 +59,102 @@ stats:async p=>{const rows=await playerRows();if(rows.length)form('Spelerstatist
 audit:async p=>{const {data,error}=await db.from('darts_admin_audit').select('created_at,action,reason,admin_id,match_id,player_id,details').order('created_at',{ascending:false}).limit(100);if(error)throw error;table(data,[['created_at','Datum'],['action','Actie'],['reason','Reden'],['admin_id','Beheerder'],['details','Details']],p);}
 };
 async function seasonModule(p,competition){const r=await rpc('admin_get_darts_seasons',{p_competition:competition}),players=await playerRows();form('Nieuw seizoen',[['name','Naam'],['start','Startdatum','date'],['end','Einddatum (optioneel)','date']],v=>action('admin_create_darts_season',{p_competition:competition,p_name:v.name,p_start_date:v.start,p_end_date:nullable(v.end)}),p);const area=el('section');for(const s of r.seasons)button(`${s.name} · ${s.status}`,async()=>{area.replaceChildren();await seasonDetail(area,s,players);},p);p.append(area);}
-async function seasonDetail(p,s,players){const r=await rpc('admin_get_season_management',{p_season_id:s.id}),base={p_season_id:s.id};heading(s.name,p);const ladder=s.competition==='ladder',draft=s.status==='draft',active=s.status==='active';if(draft){form('Seizoen wijzigen',[['name','Naam','text',s.name],['start','Start','date',s.start_date],['end','Einde','date',s.end_date]],v=>action('admin_update_darts_season',{...base,p_name:v.name,p_start_date:v.start,p_end_date:nullable(v.end),p_settings:{}}),p);button('Seizoen activeren',()=>action('admin_activate_darts_season',base,'Seizoen activeren?'),p);}if(ladder){const entries=r.ladder_entries;table(entries,[['position','Positie'],['display_name','Speler'],['active','Actief'],['skip_next_round','Overslaan'],['unavailable_until','Afwezig tot']],p);if(draft||active){if(players.length)form('Inschrijving wijzigen',[select('id','Speler',playerOpts(players)),select('active','Ingeschreven',yes)],v=>action('admin_save_ladder_entry',{...base,p_player_id:v.id,p_active:bool(v.active)}),p);const opts=entries.filter(e=>e.active).map(e=>[e.player_id,e.display_name]);if(opts.length){form('Ranking verplaatsen',[select('id','Speler',opts),['position','Nieuwe positie','number'],['reason','Reden']],v=>action('admin_move_ladder_player',{...base,p_player_id:v.id,p_new_position:num(v.position),p_reason:v.reason}),p);form('Beschikbaarheid',[select('id','Speler',opts),select('skip','Volgende ronde overslaan',yes,'false'),['until','Afwezig tot','date']],v=>action('admin_set_ladder_availability',{...base,p_player_id:v.id,p_skip_next_round:bool(v.skip),p_unavailable_until:nullable(v.until)}),p);if(draft){const list=el('ol');const order=entries.filter(e=>e.active).map(e=>({...e}));function draw(){list.replaceChildren();order.forEach((e,i)=>{const li=el('li',e.display_name+' ');button('↑',()=>{if(i){[order[i-1],order[i]]=[order[i],order[i-1]];draw();}},li);button('↓',()=>{if(i<order.length-1){[order[i+1],order[i]]=[order[i],order[i+1]];draw();}},li);list.append(li);});}heading('Initiële ranking',p);p.append(list);draw();button('Ranking opslaan',()=>action('admin_set_initial_ladder_ranking',{...base,p_player_ids:order.map(e=>e.player_id)}),p);}}}if(active){form('Nieuwe ronde',[['start','Startdatum','date']],v=>action('admin_generate_ladder_round',{...base,p_start_date:v.start},'Nieuwe ronde genereren?'),p);button('Seizoen afsluiten',()=>action('admin_finish_ladder_season',base,'Seizoen definitief afsluiten?'),p);}}else{table(r.league_divisions,[['division_number','Divisie'],['name','Naam'],['max_players','Capaciteit']],p);table(r.league_entries,[['display_name','Speler'],['division_id','Divisie-ID'],['active','Actief']],p);for(const d of r.league_divisions)button(`Klassement ${d.name}`,async()=>show(await rpc('get_league_standings',{p_division_id:d.id}),p),p);if(draft){form('Divisie instellen',[['number','Divisienummer','number'],['name','Naam'],['max','Capaciteit','number','8']],v=>action('admin_save_league_division',{...base,p_division_number:num(v.number),p_name:v.name,p_max_players:num(v.max)}),p);if(players.length&&r.league_divisions.length)form('Speler indelen',[select('id','Speler',playerOpts(players)),select('division','Divisie',r.league_divisions.map(d=>[d.id,d.name])),select('active','Actief',yes),['seed','Startpositie (optioneel)','number']],v=>action('admin_save_league_entry',{...base,p_player_id:v.id,p_division_id:v.division,p_active:bool(v.active),p_seed_position:num(v.seed)}),p);}if(active){button('Wedstrijdschema genereren',()=>action('admin_generate_league_schedule',base,'Schema genereren?'),p);form('Seizoen afsluiten',[['name','Naam volgend seizoen'],['start','Start volgend seizoen','date']],v=>action('admin_finish_league_season',{...base,p_new_season_name:v.name,p_new_start_date:nullable(v.start)},'Seizoen afsluiten en nieuw concept maken?'),p);}}}
+async function seasonDetail(p,s,players){const r=await rpc('admin_get_season_management',{p_season_id:s.id}),base={p_season_id:s.id};heading(s.name,p);const ladder=s.competition==='ladder',draft=s.status==='draft',active=s.status==='active';if((ladder&&(draft||active))||(!ladder&&draft))bulkEnroll(p,s,r,players);if(draft){form('Seizoen wijzigen',[['name','Naam','text',s.name],['start','Start','date',s.start_date],['end','Einde','date',s.end_date]],v=>action('admin_update_darts_season',{...base,p_name:v.name,p_start_date:v.start,p_end_date:nullable(v.end),p_settings:{}}),p);button('Seizoen activeren',()=>action('admin_activate_darts_season',base,'Seizoen activeren?'),p);}if(ladder){const entries=r.ladder_entries;table(entries,[['position','Positie'],['display_name','Speler'],['active','Actief'],['skip_next_round','Overslaan'],['unavailable_until','Afwezig tot']],p);if(draft||active){if(players.length)form('Inschrijving wijzigen',[select('id','Speler',playerOpts(players)),select('active','Ingeschreven',yes)],v=>action('admin_save_ladder_entry',{...base,p_player_id:v.id,p_active:bool(v.active)}),p);const opts=entries.filter(e=>e.active).map(e=>[e.player_id,e.display_name]);if(opts.length){form('Ranking verplaatsen',[select('id','Speler',opts),['position','Nieuwe positie','number'],['reason','Reden']],v=>action('admin_move_ladder_player',{...base,p_player_id:v.id,p_new_position:num(v.position),p_reason:v.reason}),p);form('Beschikbaarheid',[select('id','Speler',opts),select('skip','Volgende ronde overslaan',yes,'false'),['until','Afwezig tot','date']],v=>action('admin_set_ladder_availability',{...base,p_player_id:v.id,p_skip_next_round:bool(v.skip),p_unavailable_until:nullable(v.until)}),p);if(draft){const list=el('ol');const order=entries.map(e=>({...e}));function draw(){list.replaceChildren();order.forEach((e,i)=>{const li=el('li',e.display_name+(e.active?' ':' (inactief) '));button('↑',()=>{if(i){[order[i-1],order[i]]=[order[i],order[i-1]];draw();}},li);button('↓',()=>{if(i<order.length-1){[order[i+1],order[i]]=[order[i],order[i+1]];draw();}},li);list.append(li);});}heading('Initiële ranking',p);p.append(list);draw();button('Ranking opslaan',()=>action('admin_set_initial_ladder_ranking',{...base,p_player_ids:order.map(e=>e.player_id)}),p);}}}if(active){form('Nieuwe ronde',[['start','Startdatum','date']],v=>action('admin_generate_ladder_round',{...base,p_start_date:v.start},'Nieuwe ronde genereren?'),p);button('Seizoen afsluiten',()=>action('admin_finish_ladder_season',base,'Seizoen definitief afsluiten?'),p);}}else{table(r.league_divisions,[['division_number','Divisie'],['name','Naam'],['max_players','Capaciteit']],p);table(r.league_entries,[['display_name','Speler'],['division_id','Divisie-ID'],['active','Actief']],p);for(const d of r.league_divisions)button(`Klassement ${d.name}`,async()=>show(await rpc('get_league_standings',{p_division_id:d.id}),p),p);if(draft){form('Divisie instellen',[['number','Divisienummer','number'],['name','Naam'],['max','Capaciteit','number','8']],v=>action('admin_save_league_division',{...base,p_division_number:num(v.number),p_name:v.name,p_max_players:num(v.max)}),p);if(players.length&&r.league_divisions.length)form('Speler indelen',[select('id','Speler',playerOpts(players)),select('division','Divisie',r.league_divisions.map(d=>[d.id,d.name])),select('active','Actief',yes),['seed','Startpositie (optioneel)','number']],v=>action('admin_save_league_entry',{...base,p_player_id:v.id,p_division_id:v.division,p_active:bool(v.active),p_seed_position:num(v.seed)}),p);}if(active){button('Wedstrijdschema genereren',()=>action('admin_generate_league_schedule',base,'Schema genereren?'),p);form('Seizoen afsluiten',[['name','Naam volgend seizoen'],['start','Start volgend seizoen','date']],v=>action('admin_finish_league_season',{...base,p_new_season_name:v.name,p_new_start_date:nullable(v.start)},'Seizoen afsluiten en nieuw concept maken?'),p);}}}
 function matchActions(p,m){if(p.querySelector('.match-actions'))return;const a=el('section');a.className='match-actions';p.append(a);const base={p_match_id:m.match_id||m.id};form('Planning',[select('action','Actie',[['postpone','Uitstellen'],['cancel','Annuleren']]),['reason','Reden'],['deadline','Nieuwe deadline','datetime-local']],v=>action('admin_change_match_schedule',{...base,p_action:v.action,p_reason:v.reason,p_new_deadline:v.deadline?new Date(v.deadline).toISOString():null},'Planning wijzigen?'),a);form('Uitslag corrigeren',[['one','Legs speler 1','number',m.player1_legs],['two','Legs speler 2','number',m.player2_legs],['reason','Reden']],v=>action('admin_correct_darts_result',{...base,p_player1_legs:num(v.one),p_player2_legs:num(v.two),p_reason:v.reason,p_expected_revision:m.revision},'Uitslag corrigeren?'),a);form('Forfait of betwisting',[select('action','Actie',[['forfeit','Forfait'],['approve_dispute','Betwisting goedkeuren']]),select('winner','Winnaar',[['1','Speler 1'],['2','Speler 2']]),['reason','Reden']],v=>action('admin_finalize_darts_match',{...base,p_action:v.action,p_winner_side:num(v.winner),p_reason:v.reason,p_expected_revision:m.revision},'Resultaat administratief verwerken?'),a);form('Wedstrijd resetten',[['reason','Reden']],v=>action('admin_reset_darts_match',{...base,p_reason:v.reason},'Wedstrijd resetten?'),a);button('Correctiehistoriek',async()=>show(await rpc('admin_get_match_corrections',base),a),a);}
 (async()=>{try{admin=await requireAdmin();statusEl.textContent='Ingelogd als beheerder · V6.2';for(const [key,name,desc] of modules){const b=button('',()=>open(key),tiles);b.append(el('strong',name),el('span',desc));}$('#dashboard').hidden=false;home();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;$('#dashboard').hidden=true;detail.replaceChildren();statusEl.textContent='Je bent uitgelogd.';}});}catch(e){statusEl.textContent=e.message;}})();
+
+function bulkEnroll(parent, season, management, players) {
+  const league = season.competition === 'league';
+  const entries = league ? management.league_entries : management.ladder_entries;
+  const enrolled = new Set(entries.filter(entry => entry.active).map(entry => entry.player_id));
+  const candidates = players.filter(player => player.active && !enrolled.has(player.player_id));
+  const formEl = el('form');
+  formEl.className = 'panel enroll-panel';
+  heading('Spelers toevoegen', formEl);
+  const division = el('select');
+  const list = el('div');
+  list.className = 'enroll-list';
+  const selected = new Set();
+  const status = el('p');
+  status.setAttribute('role','status');
+
+  if (league) {
+    for (const row of management.league_divisions) {
+      const occupied = entries.filter(entry => entry.active && entry.division_id === row.id).length;
+      const option = el('option',row.name + ' · ' + occupied + '/' + row.max_players);
+      option.value = row.id;
+      division.append(option);
+    }
+    const label = el('label','Reeks');
+    label.append(division);
+    formEl.append(label);
+  }
+
+  if (!candidates.length || (league && !division.options.length)) {
+    formEl.append(el('p',league && !division.options.length ? 'Maak eerst een reeks aan.' : 'Alle actieve clubspelers zijn ingeschreven.'));
+    parent.append(formEl);
+    return;
+  }
+  const filter = el('input');
+  filter.type = 'search';
+  filter.placeholder = 'Zoek op naam';
+  filter.setAttribute('aria-label','Zoek een clubspeler');
+  const save = el('button');
+  const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const searchable = candidates.map(player => ({...player,searchName:normalize(player.display_name)}));
+  const visiblePlayers = () => searchable.filter(player => player.searchName.includes(normalize(filter.value)));
+  function refreshStatus() {
+    const row = management.league_divisions.find(row => row.id === division.value);
+    const available = row ? row.max_players - entries.filter(entry => entry.active && entry.division_id === row.id).length : Infinity;
+    save.textContent = selected.size === 1 ? '1 speler toevoegen' : selected.size + ' spelers toevoegen';
+    save.disabled = !selected.size || selected.size > available || selected.size > 500;
+    status.textContent = league ? available + ' vrije plaatsen · ' + selected.size + ' geselecteerd' : selected.size + ' geselecteerd';
+  }
+  function paint() {
+    const visible = visiblePlayers();
+    list.replaceChildren();
+    for (const player of visible) {
+      const row = el('label');
+      const box = el('input');
+      box.type = 'checkbox';
+      box.checked = selected.has(player.player_id);
+      box.onchange = () => {
+        if (box.checked) selected.add(player.player_id);
+        else selected.delete(player.player_id);
+        refreshStatus();
+      };
+      row.append(box,el('span',player.display_name));
+      list.append(row);
+    }
+    if (!visible.length) list.append(el('p','Geen spelers gevonden.'));
+    refreshStatus();
+  }
+  filter.oninput = paint;
+  division.onchange = refreshStatus;
+  formEl.append(filter,list,status,save);
+  formEl.onsubmit = async event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const locked = [...formEl.querySelectorAll('input,button,select')];
+    locked.forEach(control => control.disabled = true);
+    try {
+      const result = await rpc('admin_batch_enroll_players',{
+        p_season_id:season.id,p_player_ids:[...selected],p_division_id:league ? division.value : null
+      });
+      statusEl.textContent = result.added + ' toegevoegd.' + (result.skipped ? ' ' + result.skipped + ' al ingeschreven.' : '');
+      parent.replaceChildren();
+      try {
+        await seasonDetail(parent,season,await playerRows());
+      } catch (error) {
+        parent.append(el('p','Inschrijvingen bewaard. Open het seizoen opnieuw om de lijst te laden.'));
+      }
+    } catch (error) {
+      locked.forEach(control => control.disabled = false);
+      refreshStatus();
+      status.textContent = error.message.includes('admin_batch_enroll_players')
+        ? 'Voer eerst v7.1-inschrijvingen.sql uit in Supabase.' : error.message;
+    }
+  };
+  parent.append(formEl);
+  paint();
+}

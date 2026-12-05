@@ -92,7 +92,7 @@ async function loadBoard() {
   boardTitle.textContent = board.board_name;
   if (board.current_match) return loadMatch(board.current_match.match_id);
   boardContent.innerHTML = `<div class="darts-actions tablet-modes">
-    <button data-mode="free">Vrij spelen</button><button data-mode="training">Training met statistieken</button>
+    <button data-mode="free" aria-pressed="false">Vrij spelen</button><button data-mode="training" aria-pressed="false">Training met statistieken</button>
     <button data-reload>Verversen</button></div><div data-mode-detail></div>
     <h2>Geplande wedstrijden</h2><label class="darts-field">Competitie<select data-filter>
     ${options([['','Alle'],...Object.entries(competitionNames).filter(([key]) => key !== 'practice')])}</select></label>
@@ -121,19 +121,35 @@ async function loadBoard() {
 
 function renderPractice(mode, players) {
   const training = mode === 'training';
+  boardContent.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.mode === mode)));
   const pool = players.filter(p => p.available && (!training || p.has_pin));
   const selectOptions = options([['',training ? 'Kies een speler' : 'Gast'],...pairs(pool,'player_id','display_name')]);
   const area = boardContent.querySelector('[data-mode-detail]');
   area.innerHTML = `<form class="darts-card darts-form" data-practice><h2>${training ? 'Training met statistieken' : 'Vrij spelen'}</h2>
     ${training && pool.length < 2 ? '<p>Er zijn twee beschikbare clubspelers met een PIN nodig.</p>' : ''}
     <div class="tablet-columns">${[1,2].map(n => `<div><label>Speler ${n}<select name="player${n}" ${training ? 'required' : ''}>${selectOptions}</select></label>
-    ${training ? '' : `<label>Naam gast ${n}<input name="guest${n}" maxlength="80" placeholder="Gast ${n}"></label>`}</div>`).join('')}</div>
-    <div class="tablet-columns"><label>Startscore<select name="score"><option>501</option><option>301</option><option>701</option></select></label>
+    ${training ? '' : `<label data-guest="${n}">Naam gast ${n}<input name="guest${n}" maxlength="80" placeholder="Gast ${n}"></label>`}</div>`).join('')}</div>
+    <div class="practice-settings"><label>Startscore<select name="score"><option>501</option><option>301</option><option>701</option></select></label>
     <label>Best of<select name="bestof">${options([1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31].map(n => [n,n]))}</select></label>
     <label>Wie begint?<select name="side"><option value="1">Speler 1</option><option value="2">Speler 2</option></select></label>
     <label><input name="double" type="checkbox" checked> Double out</label></div>
     <button class="auth-primary" ${training && pool.length < 2 ? 'disabled' : ''}>Start wedstrijd</button></form>`;
   area.querySelector('[name=bestof]').value = '5';
+  const setup = area.querySelector('form');
+  const updatePlayers = () => {
+    for (const n of [1,2]) {
+      const field = setup.querySelector('[data-guest="'+n+'"]');
+      if (field) field.hidden = !!setup.elements['player'+n].value;
+      const player = setup.elements['player'+n];
+      const other = setup.elements['player'+(3-n)];
+      for (const option of player.options) option.disabled = !!option.value && option.value === other.value;
+      const guest = setup.elements['guest'+n];
+      setup.elements.side.options[n-1].textContent = player.value
+        ? player.selectedOptions[0].textContent : guest?.value.trim() || 'Speler '+n;
+    }
+  };
+  setup.oninput = updatePlayers;
+  updatePlayers();
   boardBind('[data-practice]',async v => {
     if (v.player1 && v.player1 === v.player2) throw Error('Kies twee verschillende spelers.');
     const {match_id} = await boardRpc('create_practice_match',{
@@ -154,20 +170,20 @@ async function loadMatch(id) {
   const paused = match.status === 'paused';
   const confirmation = result ? await boardRpc('get_match_result_confirmation',{p_match_id:id}) : null;
   boardContent.innerHTML = `<p class="tablet-meta">${esc(competitionNames[match.competition])} · ${esc(statusName(match.status))}
-    · ${match.starting_score} · Best of ${match.best_of} · ${match.double_out ? 'Double out' : 'Single out'}${match.leg_number ? ' · Leg ' + match.leg_number : ''}</p>
+    · ${match.starting_score} · Eerst ${(match.best_of+1)/2} legs · ${match.double_out ? 'Double out' : 'Single out'}${match.leg_number ? ' · Leg ' + match.leg_number : ''}</p>
     <div class="tablet-columns tablet-sides">${[1,2].map(side => `<section class="tablet-player ${playing && match.current_side === side ? 'current-turn' : ''}">
     <h2>${esc(match['player'+side+'_name'])}</h2><b>${match['player'+side+'_remaining']}</b>
     <span>${match['player'+side+'_legs']} legs${playing && match.current_side === side ? ' · Aan beurt' : ''}</span></section>`).join('')}</div>
     ${start || result ? confirmationPanel(match,confirmation) : ''}
     ${playing ? scoringPanel(match) : ''}
-    <div class="darts-actions">
+    ${playing ? '<details class="score-tools"><summary>Wedstrijdopties</summary>' : ''}<div class="darts-actions">
       ${playing || paused ? `<button data-pause>${paused ? 'Hervatten' : 'Pauzeren'}</button>` : ''}
-      ${match.can_undo ? '<button data-undo>Laatste beurt wissen</button>' : ''}
+      ${match.can_undo && !playing ? '<button data-undo>Laatste beurt wissen</button>' : ''}
       ${match.competition === 'practice' && (start || playing || paused || result) ? '<button data-abandon>Stop training of vrij spel</button>' : ''}
       ${start && match.competition !== 'practice' ? '<button data-release>Reservering vrijgeven</button>' : ''}
       ${confirmation?.ready_to_finalize ? '<button class="auth-primary" data-finalize>Uitslag opslaan</button>' : ''}
       ${!start && !result && !playing && !paused ? '<button class="auth-primary" data-home>Naar scorebordmenu</button>' : '<button data-refresh>Verversen</button>'}
-    </div>
+    </div>${playing ? '</details>' : ''}
     ${match.winner_side ? `<p class="notice">Winnaar · ${esc(match['player'+match.winner_side+'_name'])}</p>` : ''}
     ${match.visits.length ? `<details><summary>Beurten huidige leg</summary>
       <ol>${match.visits.map(v => `<li>${esc(match['player'+v.player_side+'_name'])} · ${v.entered_score}${v.is_bust ? ' (bust)' : ''} · over ${v.remaining_after}</li>`).join('')}</ol></details>` : ''}`;
@@ -228,41 +244,82 @@ function confirmationPanel(match, result) {
 }
 
 function scoringPanel(match) {
-  return `<form class="darts-card darts-form" data-score>
-    <label>Geworpen score<input name="score" type="number" inputmode="numeric" min="0" max="180" required></label>
-    <div class="tablet-numbers">${[0,26,41,45,60,81,85,100,121,140,180].map(n => `<button type="button" data-quick="${n}">${n}</button>`).join('')}</div>
-    <div class="tablet-columns"><label>Aantal darts<select name="darts"><option selected>3</option><option>2</option><option>1</option></select></label>
-    <label>Pogingen op finish<select name="attempts"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
-    <label><input name="bust" type="checkbox"> Handmatige bust</label>
-    <label><input name="checkout" type="checkbox"> Geldige checkout</label></div>
-    <button class="auth-primary">Score opslaan</button></form>`;
+  return `<form class="score-console" data-score>
+    <div class="score-entry">
+      <input name="score" type="number" inputmode="none" min="0" max="180" required placeholder="Score invoeren" aria-label="Geworpen score">
+      <button type="button" data-undo ${match.can_undo ? '' : 'disabled'} aria-label="Laatste beurt wissen">↶ <span>Ongedaan</span></button>
+    </div>
+    <div class="score-controls">
+      <div class="score-keypad">${[1,2,3,4,5,6,7,8,9,'C',0].map(key => `<button type="button"
+        data-key="${key}" ${key === 'C' ? 'aria-label="Invoer wissen"' : ''}>${key}</button>`).join('')}
+        <button class="score-ok" type="submit" aria-label="Score opslaan">OK</button>
+      </div>
+      <div class="score-settings">
+        <label>Pogingen op finish<select name="attempts"><option value="">Auto</option><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+        <label>Darts<select name="darts"><option selected>3</option><option>2</option><option>1</option></select></label>
+        <label class="score-bust"><input name="bust" type="checkbox"> Bust</label>
+      </div>
+    </div>
+    <dialog class="finish-dialog">
+      <h2>Checkout bevestigen</h2>
+      <p data-finish-score></p>
+      <label>Gebruikte darts<select data-finish-darts><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Pogingen op finish<select data-finish-attempts><option>1</option><option>2</option><option>3</option></select></label>
+      <div class="darts-actions"><button type="button" data-finish-cancel>Terug</button><button type="button" class="score-ok" data-finish-ok>Checkout opslaan</button></div>
+    </dialog>
+  </form>`;
 }
 
 function bindScoring(match,mutate) {
   const form = boardContent.querySelector('[data-score]');
   const score = form.elements.score;
-  const checkout = form.elements.checkout;
-  const bust = form.elements.bust;
+  const dialog = form.querySelector('dialog');
+  const finishDarts = dialog.querySelector('[data-finish-darts]');
+  const finishAttempts = dialog.querySelector('[data-finish-attempts]');
   const remaining = match['player'+match.current_side+'_remaining'];
-  function updateCheckout() {
-    checkout.disabled = bust.checked || score.value === '' || Number(score.value) !== remaining;
-    if (checkout.disabled) checkout.checked = false;
-  }
-  score.oninput = bust.onchange = updateCheckout;
-  updateCheckout();
-  boardContent.querySelectorAll('[data-quick]').forEach(button => button.onclick = () => {
-    score.value = button.dataset.quick;
-    updateCheckout();
+  form.querySelectorAll('[data-key]').forEach(button => button.onclick = () => {
+    const key = button.dataset.key;
+    if (key === 'C') score.value = '';
+    else if (score.value.length < 3) score.value = String(Number(score.value + key));
   });
+  form.elements.bust.onchange = () => {
+    if (form.elements.bust.checked && score.value === '') score.value = '0';
+  };
+
   let pending;
-  boardBind('[data-score]',async v => {
-    const signature = JSON.stringify(v);
+  async function send(values, checkout, darts, attempts) {
+    if (attempts > darts) throw Error('Het aantal finishpogingen mag niet hoger zijn dan het aantal darts.');
+    const args = {p_score:Number(values.score),p_darts_thrown:darts,p_checkout_attempts:attempts,
+      p_is_checkout:checkout,p_manual_bust:!!values.bust};
+    const signature = JSON.stringify(args);
     if (!pending || signature !== pending.signature) pending = {signature,id:crypto.randomUUID()};
-    await mutate('submit_darts_score',{
-      p_score:Number(v.score),p_darts_thrown:Number(v.darts),
-      p_checkout_attempts:v.checkout ? Math.max(1,Number(v.attempts)) : Number(v.attempts),
-      p_is_checkout:!!v.checkout,p_manual_bust:!!v.bust,p_request_id:pending.id
-    });
+    await mutate('submit_darts_score',{...args,p_request_id:pending.id});
+  }
+  boardBind('[data-score]',async values => {
+    if (!values.bust && Number(values.score) === remaining) {
+      dialog.querySelector('[data-finish-score]').textContent = remaining + ' uitgegooid';
+      finishDarts.value = values.darts;
+      finishAttempts.value = String(Math.max(1,Number(values.attempts)));
+      alignFinishAttempts();
+      dialog.showModal();
+      return;
+    }
+    await send(values,false,Number(values.darts),Number(values.attempts));
+  });
+  function alignFinishAttempts() {
+    for (const option of finishAttempts.options) option.disabled = Number(option.value) > Number(finishDarts.value);
+    if (Number(finishAttempts.value) > Number(finishDarts.value)) finishAttempts.value = finishDarts.value;
+  }
+  finishDarts.onchange = alignFinishAttempts;
+  dialog.querySelector('[data-finish-cancel]').onclick = () => dialog.close();
+  boardBind('[data-finish-ok]',async () => {
+    // boardAction temporarily disables the inputs, so use their current values directly.
+    try {
+      await send({score:score.value},true,Number(finishDarts.value),Number(finishAttempts.value));
+    } catch (error) {
+      dialog.close();
+      throw error;
+    }
   });
 }
 
