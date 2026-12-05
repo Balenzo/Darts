@@ -166,7 +166,7 @@ function renderPlayerDeletion(parent, players) {
   const panel = el('details');
   panel.className = 'panel';
   panel.append(el('summary','Speler definitief verwijderen'));
-  panel.append(el('p','Voor spelers zonder gekoppelde wedstrijden, inschrijvingen of historiek. Een gekoppeld loginaccount blijft bestaan.'));
+  panel.append(el('p','De speler verdwijnt uit de clubspelerslijst. Zijn naam in wedstrijden wordt vervangen door “Verwijderde speler”. Onvoltooide wedstrijden worden geannuleerd. Gespeelde uitslagen en het loginaccount blijven bewaard.'));
   const label = el('label','Clubspeler');
   const picker = el('select');
   const placeholder = el('option','Kies een speler');
@@ -181,12 +181,12 @@ function renderPlayerDeletion(parent, players) {
   panel.append(label);
   const remove = button('Definitief verwijderen',async () => {
     const player = players.find(row => row.player_id === picker.value);
-    if (!player || !confirm(player.display_name + ' definitief verwijderen uit de clubspelerslijst?')) return;
+    if (!player || !confirm(player.display_name + ' definitief verwijderen uit de clubspelerslijst? Onvoltooide wedstrijden worden geannuleerd. Gespeelde uitslagen blijven bewaard als “Verwijderde speler”.')) return;
     picker.disabled = true;
     try {
       await rpc('admin_delete_club_player',{p_player_id:player.player_id});
     } catch (error) {
-      if (error.code === 'PGRST202') throw Error('Voer eerst v7.2-speler-verwijderen.sql uit in Supabase.');
+      if (error.code === 'PGRST202') throw Error('Voer eerst v7.6-speler-met-historiek-verwijderen.sql uit in Supabase.');
       throw error;
     } finally {
       picker.disabled = false;

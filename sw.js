@@ -1,4 +1,4 @@
-const CACHE = 'balenzo-darts-v7.5';
+const CACHE = 'balenzo-darts-v7.6';
 const FILES = [
   './','./index.html','./style.css','./app.js','./auth.js','./manifest.json','./hero.jpg',
   './logo.png','./clubpagina.jpg','./icon-192.png','./icon-512.png','./apple-touch-icon.png',
