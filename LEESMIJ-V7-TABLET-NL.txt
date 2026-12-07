@@ -20,8 +20,9 @@ INSTALLATIE
 7. Voer die code op de betreffende tablet in. De device-token wordt lokaal op dat toestel bewaard.
 
 STARTSCHERM
-- Links: geplande wedstrijden, competitie-filter en spelerzoeker.
-- Rechts: Bal Enzo-logo, QR-code naar https://balenzo.github.io/Darts/ en korte installatie-uitleg.
+- Startscherm: grotere knoppen voor vrij spelen, training en verversen.
+- Geen geplande-wedstrijdenlijst, competitie-filter of spelerzoeker op het tabletstartscherm.
+- Promotievlak vult de resterende ruimte met Bal Enzo-logo, QR-code naar https://balenzo.github.io/Darts/ en korte installatie-uitleg.
 - QR-code wordt gegenereerd met de QRCode-bibliotheek via CDN; internet is vereist bij eerste laden.
 
 SCOREBORD
