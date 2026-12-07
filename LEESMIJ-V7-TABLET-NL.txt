@@ -16,8 +16,8 @@ INSTALLATIE
 4. Open op elke Android-tablet de URL:
    https://balenzo.github.io/Darts/tablet.html
 5. Maak de tabletpagina eventueel vast aan het startscherm. Deze heeft een eigen manifest en start rechtstreeks in de tabletinterface.
-6. Maak in het beheerderspaneel voor elk bord een eenmalige activatiecode.
-7. Voer die code op de betreffende tablet in. De device-token wordt lokaal op dat toestel bewaard.
+6. Maak in het beheerderspaneel voor elk bord een eenmalige activatiecode. De code bestaat uit 16 hexadecimale tekens (0–9 en A–F).
+7. Voer alle 16 tekens op de betreffende tablet in. Het invoerveld zet letters automatisch om naar hoofdletters en filtert ongeldige tekens. De device-token wordt lokaal op dat toestel bewaard.
 
 STARTSCHERM
 - Startscherm: grotere knoppen voor vrij spelen, training en verversen.
@@ -46,3 +46,8 @@ Test vóór gebruik in een echte competitie minstens:
 LET OP
 De tabletpagina is apart bereikbaar via /tablet.html. De gewone smartphone-app blijft starten via /.
 De fysieke kioskmodus (Android vastzetten in één app) moet apart op de tablets worden ingesteld.
+
+ACTIVATIECODE – FIX 7.0.1
+- Het activatieveld accepteert nu de volledige 16 tekens die de Supabase-functie vereist.
+- Letters worden automatisch hoofdletters; spaties en niet-hexadecimale tekens worden weggefilterd.
+- Serviceworker-cache is verhoogd naar v7.0.1 zodat de browser de aangepaste bestanden ophaalt.
