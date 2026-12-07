@@ -51,3 +51,10 @@ ACTIVATIECODE – FIX 7.0.1
 - Het activatieveld accepteert nu de volledige 16 tekens die de Supabase-functie vereist.
 - Letters worden automatisch hoofdletters; spaties en niet-hexadecimale tekens worden weggefilterd.
 - Serviceworker-cache is verhoogd naar v7.0.1 zodat de browser de aangepaste bestanden ophaalt.
+
+
+FIX 7.0.2 – ACTIVATIE EN BEHEERDERSTOEGANG
+- Activatieveld kapt ingevoerde tekens niet meer af tijdens typen/plakken; het controleert vóór verzenden op exact 16 hexadecimale tekens, conform activate_dartboard in de bestaande database.
+- Scorebordoptie in de smartphone-app wordt alleen getoond aan een ingelogde gebruiker met profiles.role = admin. Rechtstreeks openen van #score door een niet-beheerder brengt die gebruiker terug naar Home.
+- Serviceworker-cache is verhoogd naar v7.0.2.
+- Tabletregistratie blijft via de eenmalige, door een beheerder aangemaakte code verlopen.
