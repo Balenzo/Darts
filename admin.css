@@ -2,8 +2,3 @@
 
 #detail{scroll-margin-top:16px;min-height:120px}#detail h2{color:#efa05c}button:hover{border-color:#efa05c}button{touch-action:manipulation}
 #detail{overflow:visible;margin-top:16px}#detail button{padding:10px 14px;margin:4px 5px 4px 0}#detail h2{margin:18px 0}#detail h3{margin:8px 0 14px}.panel{background:#101f2e;border:1px solid #293849;border-radius:14px;padding:16px;margin:14px 0}.panel label{display:block;color:#a8bacd;margin:8px 0}.panel input,.panel select,.panel textarea{display:block;width:100%;margin:5px 0 10px;padding:11px;border:1px solid #405267;border-radius:8px;background:#142333;color:#fff;font:inherit}.panel textarea{min-height:180px;font-family:monospace}.table-wrap{overflow:auto;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142333;padding:14px;border-radius:10px;font-size:13px}#status{position:sticky;top:0;background:#091420;padding:10px 0;z-index:2}button:disabled{opacity:.55;cursor:wait} @media(max-width:600px){main{padding:14px}header img{width:44px}header h1{font-size:20px}#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles button{padding:12px}td,th{padding:8px;font-size:13px}}
-
-.enroll-panel .enroll-list { max-height:16rem; overflow:auto; border:1px solid #3c5269; border-radius:.5rem; }
-.enroll-panel .enroll-list label { display:flex; align-items:center; gap:.65rem; min-height:44px; margin:0; padding:.35rem .7rem; border-bottom:1px solid #293849; cursor:pointer; }
-.enroll-panel .enroll-list input[type=checkbox] { width:1.15rem; height:1.15rem; margin:0; accent-color:#efa15c; }
-.enroll-panel button:disabled { opacity:.5; cursor:default; }
