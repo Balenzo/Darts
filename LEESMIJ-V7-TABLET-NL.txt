@@ -58,3 +58,16 @@ FIX 7.0.2 – ACTIVATIE EN BEHEERDERSTOEGANG
 - Scorebordoptie in de smartphone-app wordt alleen getoond aan een ingelogde gebruiker met profiles.role = admin. Rechtstreeks openen van #score door een niet-beheerder brengt die gebruiker terug naar Home.
 - Serviceworker-cache is verhoogd naar v7.0.2.
 - Tabletregistratie blijft via de eenmalige, door een beheerder aangemaakte code verlopen.
+
+
+AANVULLING TABLETREGISTRATIE EN PROMOTIESCHERM
+
+- Gebruik in het beheerderspaneel > Tablets voor Dartbord 2 de knop “Eerste registratiecode maken” als dit toestel nog nooit gekoppeld is.
+- Gebruik voor Dartbord 1, waar een bestaande/actieve testwedstrijd of eerdere toestelregistratie staat, “Tablet vervangen / opnieuw koppelen”. Deze code gebruikt de bestaande databasefunctie create_board_replacement_code en kan een lopende wedstrijd overzetten.
+- Voer de code onmiddellijk in op tablet.html. De code is 10 minuten geldig en eenmalig.
+- Na succesvolle activatie bewaart de tablet de permanente device-token lokaal. Bij normaal gebruik, verversen of opnieuw openen hoeft geen code opnieuw ingevoerd te worden.
+- Een tijdelijke netwerk- of Supabase-fout wist de bewaarde token niet meer; de tablet toont een herprobeerknop. Alleen als de database expliciet meldt dat de tabletregistratie ongeldig/gedeactiveerd is, verschijnt opnieuw de registratiestap.
+- Het promotiescherm gebruikt icon-512.png (hetzelfde app-icoon als de PWA) en de QR-code verwijst naar https://balenzo.github.io/Darts/.
+- Bij normale werking blijft de registratie permanent. Alleen bij fysieke vervanging of intrekking door een beheerder is opnieuw koppelen nodig.
+
+Let op: de live database-activatie en het gedrag op de fysieke tablets moeten na upload nog getest worden. De bestaande SQL-functies worden aangeroepen; dit pakket bevat geen nieuwe SQL-wijzigingen.
