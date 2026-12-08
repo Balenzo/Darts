@@ -79,3 +79,103 @@
 .dialog{background:#17191b;border-color:#a95813;color:#f7f7f7}
 .dialog input:not([type=checkbox]),.dialog select{background:#24272a;border-color:#a95813;color:#fff}
 .dialog button{background:linear-gradient(180deg,#ff9b20,#e87508);border-color:#ffb34d;color:#111}
+
+
+/* V7.0.6 – volledige Bal Enzo zwart/oranje huisstijl op start- en wedstrijdscherm */
+:root{
+  color-scheme:dark;
+  --bg:#08090b;
+  --panel:#151719;
+  --panel2:#202326;
+  --blue:#f58212;
+  --cyan:#ffb34d;
+  --line:#a84e08;
+  --green:#ff8500;
+  --red:#b9273d;
+  --muted:#c5c5c5;
+}
+html,body{background:#08090b;color:#f7f7f7}
+.screen{background:radial-gradient(ellipse at 50% 30%,#17191b 0%,#08090b 72%)}
+.top{border-bottom-color:#8f4b10}
+.top .smallbtn{background:linear-gradient(180deg,#292c2f,#17191b);border:1px solid #a95813;color:#ffb347}
+.home-actions button,.competition-actions button{
+  background:linear-gradient(145deg,#292c2f 0%,#17191b 100%);
+  color:#fff;border:1px solid #a95813;border-radius:9px;
+  box-shadow:inset 0 1px 0 #ffffff12;
+}
+.home-actions button:first-child,.home-actions button:nth-child(2){border-color:#e87508}
+.home-actions button:active,.competition-actions button:active{background:linear-gradient(180deg,#ff9b20,#e87508);color:#111}
+.competition-actions button{background:linear-gradient(145deg,#292c2f,#17191b);border-color:#a95813}
+.resume-match{background:linear-gradient(180deg,#ff9b20,#e87508)!important;color:#111!important;border:1px solid #ffb34d!important;font-weight:800}
+.promo{
+  background:radial-gradient(ellipse at 50% 10%,#25282b 0%,#151719 48%,#090a0c 100%);
+  border:1px solid #a95813;box-shadow:inset 0 1px 0 #ffffff10;
+}
+.promo h2{color:#fff}
+.promo .tag{color:#ffb347}
+.steps,.steps b{color:#f5f5f5}
+.promo-url{color:#ffb347}
+.qr{border:2px solid #f58212;box-shadow:0 0 0 3px #f5821220}
+.match-panel,.dialog{background:linear-gradient(145deg,#202326,#111315);border-color:#a95813;color:#f7f7f7}
+.match-panel h2,.dialog h2{color:#ffb347}
+.match-row{background:#24272a;border:1px solid #75400f;color:#fff}
+.match-row small,.empty{color:#c5c5c5}
+label{color:#ffbd75}
+select,input{background:#24272a;border-color:#a95813;color:#fff}
+button{background:linear-gradient(145deg,#292c2f,#17191b);border-color:#75400f;color:#fff}
+.dialog button{background:linear-gradient(180deg,#ff9b20,#e87508);border-color:#ffb34d;color:#111}
+
+/* V7.0.7 – volledig interactief startscherm volgens goedgekeurde Bal Enzo mock-up */
+:root{--be-black:#08090b;--be-panel:#151719;--be-orange:#f58212;--be-orange2:#ff9b1f;--be-white:#f7f7f7;--be-muted:#d2d2d2}
+body{background:var(--be-black);color:var(--be-white)}
+.home-screen{width:100%;max-width:1180px;margin:0 auto;padding:clamp(8px,1.4vh,18px) clamp(10px,2vw,24px);gap:clamp(7px,1.1vh,13px);overflow-y:auto;overflow-x:hidden;background:radial-gradient(ellipse at 82% 4%,#302013 0,transparent 23%),linear-gradient(145deg,#090a0c,#111214 55%,#08090b)}
+.home-screen .top{height:38px;min-height:38px;border-bottom:1px solid #6f390d;padding-bottom:5px}
+.home-screen .top img{height:31px;width:31px}
+.home-screen .top h1{font-size:clamp(15px,1.9vh,21px)}
+.home-screen .smallbtn,.home-tool{background:#17191c;border:1px solid #8a4b16;color:#ffad4b}
+.home-tool{width:38px;height:34px;border-radius:8px;font-size:25px;line-height:1;padding:0}
+.home-screen-content{display:grid;grid-template-rows:auto auto 1fr auto;gap:clamp(9px,1.5vh,18px);min-height:0;flex:1}
+.brand-hero{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(112px,17vh,205px);padding:4px 12px 0;isolation:isolate;overflow:hidden}
+.brand-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 0 64%,#17100b88 78%,transparent),linear-gradient(145deg,transparent 0 18%,#f5821222 18.3% 20%,transparent 20.3%);pointer-events:none}
+.brand-mark{width:clamp(62px,10vh,112px);height:clamp(62px,10vh,112px);object-fit:contain;filter:drop-shadow(0 0 8px #f5821255)}
+.brand-hero h2{font-size:clamp(23px,4.2vh,46px);font-style:italic;font-weight:900;letter-spacing:.04em;margin:4px 0 1px;color:#fff}
+.brand-hero h2 em{font-style:italic;color:var(--be-orange)}
+.brand-hero p{font-size:clamp(12px,1.9vh,21px);margin:2px 0 0;color:#e5e5e5}
+.brand-darts{position:absolute;right:2%;top:4%;display:flex;gap:5px;transform:rotate(-25deg);opacity:.7;pointer-events:none}
+.brand-darts span{font-size:clamp(28px,6vh,60px);color:var(--be-orange);text-shadow:0 2px 5px #000}
+.choose-heading{display:flex;align-items:center;justify-content:center;gap:13px;text-align:center}
+.choose-heading>span{font-size:clamp(34px,5vh,54px);line-height:1;color:var(--be-orange)}
+.choose-heading h2{font-size:clamp(22px,3.8vh,40px);margin:0;font-weight:900}
+.choose-heading i{display:block;width:clamp(75px,15vw,150px);height:4px;border-radius:5px;background:var(--be-orange);margin:7px auto 0}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vh,16px);min-height:0}
+.game-card{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.7vh,8px);padding:clamp(8px,1.5vh,17px) clamp(8px,2vw,22px);border:2px solid var(--be-orange);border-radius:clamp(15px,2.4vh,25px);background:radial-gradient(ellipse at 50% 0%,#242629,#111214 70%);color:#fff;box-shadow:inset 0 0 18px #0008,0 3px 12px #0005;text-align:center;min-width:0}
+.game-card:active{transform:scale(.985);background:#292016}
+.game-icon{height:clamp(34px,6.2vh,66px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(35px,6.5vh,66px);line-height:1;position:relative}
+.people-icon{font-size:clamp(38px,6.8vh,70px)}.people-icon b{font-size:.76em;color:var(--be-orange);margin-left:-.23em}
+.bars-icon{gap:5px;align-items:end;padding-bottom:4px}.bars-icon i{display:block;width:clamp(9px,1.5vw,17px);border:3px solid #fff;background:var(--be-orange);border-radius:4px;height:38%}.bars-icon i:nth-child(2){height:70%}.bars-icon i:nth-child(3){height:100%}
+.trophy-icon{font-size:clamp(43px,7vh,72px);color:#fff}.trophy-icon b{position:absolute;font-size:.35em;color:var(--be-orange);top:35%;left:44%}
+.podium-icon{align-items:end;gap:3px}.podium-icon i,.podium-icon b{font-style:normal;font-size:clamp(17px,2.8vh,28px);font-weight:900;border:3px solid white;border-radius:5px 5px 0 0;padding:5px 8px 2px}.podium-icon i{height:56%;}.podium-icon b{height:100%;color:var(--be-orange);font-size:clamp(22px,3.5vh,35px)}
+.game-card>strong{font-size:clamp(20px,3.3vh,36px);line-height:1.05}
+.game-description{font-size:clamp(11px,1.8vh,19px);line-height:1.28;color:#ededed}
+.game-start{display:flex;align-items:center;justify-content:center;position:relative;width:100%;min-height:clamp(34px,5.2vh,56px);margin-top:clamp(2px,.5vh,6px);border-radius:13px;background:linear-gradient(180deg,#ff9416,#f07800);font-size:clamp(16px,2.5vh,27px);font-weight:900;color:#fff;box-shadow:inset 0 1px #ffbd62}
+.game-start b{position:absolute;right:8%;font-size:1.7em;line-height:.7}
+.home-resume{width:100%;font-size:clamp(13px,1.8vh,18px);border:1px solid #d88a26;background:#8b4b08;color:white}
+.install-footer{display:grid;grid-template-columns:minmax(58px,.23fr) minmax(0,1fr) auto;align-items:center;gap:clamp(10px,2vw,24px);border-top:1px solid #8a4b16;padding:clamp(10px,1.8vh,20px) clamp(4px,.8vw,10px) 2px;min-height:clamp(115px,19vh,205px);background:linear-gradient(90deg,#120e0b66,transparent)}
+.install-phone{font-size:clamp(48px,8vh,84px);color:var(--be-orange);text-align:center;line-height:1}
+.install-copy h3{font-size:clamp(15px,2.5vh,27px);margin:0 0 5px;color:#fff}.install-copy h3 em{font-style:normal;color:var(--be-orange)}
+.install-copy ol{margin:0;padding-left:1.2em;font-size:clamp(10px,1.55vh,16px);line-height:1.48;color:#f1f1f1}.install-copy li{padding-left:2px;margin:1px 0}.install-copy b{color:#fff}
+.install-hint{margin:4px 0 0;color:#c8c8c8;font-size:clamp(9px,1.2vh,13px)}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}.qr{width:clamp(82px,14vh,150px);height:clamp(82px,14vh,150px);padding:6px;border:3px solid var(--be-orange);border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}.qr img,.qr canvas{max-width:100%;max-height:100%}.qr-wrap small{font-size:clamp(8px,1.1vh,11px);color:#ddd;text-align:center;max-width:140px}
+.home-screen .status{color:#ffb45c}
+@media(max-width:700px){
+ .home-screen{overflow-y:auto;padding:8px;min-height:100dvh;height:auto;max-height:none}
+ .home-screen-content{flex:none;grid-template-rows:auto auto auto auto}
+ .brand-hero{min-height:105px}.brand-mark{width:58px;height:58px}.brand-hero h2{font-size:clamp(21px,6vw,29px)}.brand-darts{opacity:.35}
+ .choose-heading h2{font-size:clamp(20px,5.5vw,28px)}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(150px,auto));gap:8px}
+ .game-card{padding:10px 7px;border-radius:14px;gap:5px}.game-icon{height:40px;font-size:40px}.game-card>strong{font-size:clamp(17px,4.7vw,23px)}.game-description{font-size:clamp(10px,2.8vw,13px)}.game-start{min-height:34px;font-size:15px;border-radius:9px}
+ .install-footer{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:0;padding:12px 3px 5px}.install-phone{display:none}.install-copy h3{font-size:clamp(14px,4vw,18px)}.install-copy ol{font-size:clamp(10px,2.7vw,12px);line-height:1.45}.install-hint{font-size:9px}.qr{width:clamp(78px,22vw,112px);height:clamp(78px,22vw,112px);padding:4px}.qr-wrap small{font-size:8px;max-width:95px}
+}
+@media(max-width:360px){.game-grid{grid-template-columns:1fr;grid-template-rows:none}.game-card{min-height:145px}.install-footer{grid-template-columns:1fr}.qr-wrap{grid-row:1;justify-self:center}.install-copy{text-align:left}}
+@media(min-width:701px) and (max-height:850px){.brand-hero{min-height:100px}.brand-mark{width:60px;height:60px}.game-card{padding:6px 12px;gap:3px}.game-icon{height:34px}.install-footer{min-height:105px}.install-phone{font-size:50px}}
+@media(max-width:700px){html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}.home-screen{min-height:100svh;height:auto;max-height:none}.home-screen-content{padding-bottom:10px}}

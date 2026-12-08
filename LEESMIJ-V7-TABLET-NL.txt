@@ -86,3 +86,17 @@ V7.0.5 – SCOREBORDKLEUREN
 - Actieve speler krijgt een oranje kader en warme oranje scorekleur.
 - Cijferblok, OK-knop, undo, legs en spelerbalken volgen dezelfde stijl.
 - Alleen de tabletwedstrijdmodus is visueel aangepast; wedstrijdlogica en Supabase-koppelingen zijn ongewijzigd.
+
+
+V7.0.6: De volledige tabletinterface gebruikt nu de Bal Enzo zwart/oranje huisstijl, zowel het startscherm als het scorebord. Serviceworker-cacheversie verhoogd.
+
+V7.0.7 – RESPONSIEF STARTSCHERM VOLGENS GOEDGEKEURDE MOCK-UP
+- Het tablet-startscherm is opnieuw opgebouwd als echte HTML-interface (geen afgeplatte afbeelding).
+- Vier grote interactieve spelkaarten: Vrij spelen, Training, League en Ladder.
+- Logo, merkheader, oranje/zwart thema en installatie-uitleg met QR-code.
+- QR-code verwijst naar https://balenzo.github.io/Darts/.
+- Installatie-uitleg uitgebreid naar vijf stappen.
+- Layout schaalt mee op staande tablets, laptops en smalle mobiele schermen.
+- Op kleine schermen kan de startpagina verticaal scrollen; op tablets past de layout zich aan de beschikbare hoogte aan.
+- Bestaande spelacties, competitie-selectie, actieve wedstrijd hervatten en tabletregistratie blijven via de bestaande functies lopen.
+- Serviceworker-cacheversie verhoogd naar v7.0.7.
