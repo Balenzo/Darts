@@ -2,13 +2,24 @@
 const SUPABASE_URL='https://yqrmubeihisuasgnvahn.supabase.co',SUPABASE_KEY='sb_publishable_vxx5T3477wTrysXB2P7Srg_AAgsCASD';
 const APP_URL='https://balenzo.github.io/Darts/';const TOKEN_KEY='balenzo_dartboard_device_token_v1';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb,token,board,players=[],matches=[],match=null,activeMatchId=null,revision=0,entry='',checkoutAttempts='Auto',dartsThrown=3,manualBust=false,refreshTimer;
+let sb,token,board,players=[],matches=[],match=null,activeMatchId=null,revision=0,entry='',checkoutAttempts='Auto',dartsThrown=3,manualBust=false,refreshTimer,lastTabletInteraction=Date.now();
 const app=$('#app');
 function rpc(name,args){return sb.rpc(name,args).then(({data,error})=>{if(error)throw error;return data;});}
 function shell(content){app.innerHTML=`<section class="screen">${content}</section>`;}
 function top(title,action=''){return `<header class="top"><img src="logo.png" alt="Bal Enzo"><h1>${esc(title)}</h1><span class="spacer"></span>${action}</header>`;}
 function modal(html){const d=document.createElement('div');d.className='modal';d.innerHTML=`<section class="dialog">${html}</section>`;app.append(d);return d;}
 function status(s){const n=$('.status');if(n)n.textContent=s;}
+// Tablet-home polling must never redraw the app while a player is using a menu,
+// form, training screen, Cricket board or match. Also wait after the last touch
+// so an async action that closes a modal has time to finish.
+function noteTabletInteraction(){lastTabletInteraction=Date.now();}
+function canRefreshTabletHome(){
+  return document.visibilityState==='visible' &&
+    !!app.querySelector('.home-screen') &&
+    !app.querySelector('.modal') &&
+    !match && !cricket &&
+    Date.now()-lastTabletInteraction>=60000;
+}
 function home(){
 match=null;
 const action=`<button class="home-tool" id="refresh" aria-label="Verversen" title="Verversen">↻</button><button class="smallbtn admin-exit" id="manage-exit">Beheer · Uitgang</button>`;
@@ -174,6 +185,10 @@ async function adminExit(){
   };
 }
 function setup(){shell(`${top('Tablet registreren')}<section class="match-panel"><h2>Dit dartbord koppelen</h2><p>Voer de eenmalige activatiecode in die een beheerder in het beheerderspaneel heeft aangemaakt.</p><label>Activatiecode</label><input id="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="64" placeholder="16 tekens (0–9, A–F)" aria-label="Activatiecode"><label>Naam van dit toestel</label><input id="device" value="Bal Enzo Dartbord"><button id="activate" style="width:100%;padding:16px;margin-top:12px">Dartbord activeren</button><p class="status" id="setup-status"></p></section>`);$('#code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^0-9A-F]/g,'');});$('#activate').onclick=async()=>{try{const code=$('#code').value.trim().toUpperCase();if(!/^[0-9A-F]{16}$/.test(code))throw Error(`De activatiecode moet exact 16 tekens bevatten. Je hebt er ${code.length} ingevuld.`);const d=await rpc('activate_dartboard',{p_code:code,p_device_name:$('#device').value.trim()});if(!d.device_token)throw Error(d.message||'Activatie mislukt.');token=d.device_token;localStorage.setItem(TOKEN_KEY,token);await loadHome();}catch(e){$('#setup-status').textContent=e.message;}};}
-async function boot(){if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});if(!window.supabase){app.innerHTML='<p class="loading">Supabase kon niet laden. Controleer de internetverbinding.</p>';return;}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);token=localStorage.getItem(TOKEN_KEY);if(!token){setup();return;}try{const b=await rpc('get_board_status',{p_device_token:token});if(!b||!b.board_id)throw Error('Tabletregistratie niet geldig.');board=b;await loadHome();refreshTimer=setInterval(async()=>{if(!match)await loadHome();},30000);}catch(e){const msg=String(e?.message||e);if(/Ongeldige tabletregistratie|Tablet niet geregistreerd of gedeactiveerd|Dartbord niet beschikbaar/i.test(msg)){localStorage.removeItem(TOKEN_KEY);token=null;setup();return;}shell(`${top('Dartbord verbinden')}<section class="match-panel"><h2>Verbinding tijdelijk niet beschikbaar</h2><p>De permanente tabletregistratie is bewaard. Je hoeft geen nieuwe activatiecode aan te vragen.</p><p class="status">${esc(msg)}</p><button id="retry">Opnieuw proberen</button></section>`);$('#retry').onclick=boot;}}
+async function boot(){
+  // Any touch, click, typing or selection counts as active use. The polling
+  // loop below only refreshes the idle home screen, never an active workflow.
+  ['pointerdown','click','input','change','keydown'].forEach(type=>app.addEventListener(type,noteTabletInteraction,true));
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});if(!window.supabase){app.innerHTML='<p class="loading">Supabase kon niet laden. Controleer de internetverbinding.</p>';return;}sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);token=localStorage.getItem(TOKEN_KEY);if(!token){setup();return;}try{const b=await rpc('get_board_status',{p_device_token:token});if(!b||!b.board_id)throw Error('Tabletregistratie niet geldig.');board=b;await loadHome();refreshTimer=setInterval(async()=>{if(canRefreshTabletHome())await loadHome();},30000);}catch(e){const msg=String(e?.message||e);if(/Ongeldige tabletregistratie|Tablet niet geregistreerd of gedeactiveerd|Dartbord niet beschikbaar/i.test(msg)){localStorage.removeItem(TOKEN_KEY);token=null;setup();return;}shell(`${top('Dartbord verbinden')}<section class="match-panel"><h2>Verbinding tijdelijk niet beschikbaar</h2><p>De permanente tabletregistratie is bewaard. Je hoeft geen nieuwe activatiecode aan te vragen.</p><p class="status">${esc(msg)}</p><button id="retry">Opnieuw proberen</button></section>`);$('#retry').onclick=boot;}}
 window.addEventListener('beforeunload',()=>clearInterval(refreshTimer));boot();
 })();
