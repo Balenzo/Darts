@@ -71,3 +71,18 @@ AANVULLING TABLETREGISTRATIE EN PROMOTIESCHERM
 - Bij normale werking blijft de registratie permanent. Alleen bij fysieke vervanging of intrekking door een beheerder is opnieuw koppelen nodig.
 
 Let op: de live database-activatie en het gedrag op de fysieke tablets moeten na upload nog getest worden. De bestaande SQL-functies worden aangeroepen; dit pakket bevat geen nieuwe SQL-wijzigingen.
+
+
+V7.0.4 – AANPASSINGEN TABLETSTARTSCHERM
+- Vrij spelen gebruikt twee vrij invulbare gastnamen; accounts en PIN zijn niet nodig. Vrij spelen wordt niet opgenomen in persoonlijke statistieken.
+- Training met statistieken blijft werken met twee clubspelers die een persoonlijke PIN hebben.
+- Op het startscherm zijn aparte knoppen toegevoegd om beschikbare Ladder- en Leaguewedstrijden te openen.
+- Een lopende wedstrijd wordt niet meer automatisch geopend bij het laden van de tablet. Het promotie-startscherm blijft zichtbaar; indien er een lopende wedstrijd is, verschijnt de knop 'Verder met actieve wedstrijd'.
+- Logo en QR-promotie blijven op het startscherm staan.
+
+
+V7.0.5 – SCOREBORDKLEUREN
+- Wedstrijdscorebord aangepast naar de Bal Enzo Darts huisstijl: zwart/antraciet met oranje accenten en witte cijfers.
+- Actieve speler krijgt een oranje kader en warme oranje scorekleur.
+- Cijferblok, OK-knop, undo, legs en spelerbalken volgen dezelfde stijl.
+- Alleen de tabletwedstrijdmodus is visueel aangepast; wedstrijdlogica en Supabase-koppelingen zijn ongewijzigd.
