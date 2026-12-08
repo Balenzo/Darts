@@ -314,3 +314,46 @@ body{background:var(--be-black);color:var(--be-white)}
 @media(max-width:360px){
   .home-screen .game-grid #league,.game-grid #league{width:50%;}
 }
+
+/* V7.3.8 – robuuste tabletindeling: geen vaste/overlappende gridrijen */
+@media (min-width:701px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  .home-screen{
+    width:100%;max-width:1180px;height:100dvh;max-height:100dvh;
+    min-height:0;overflow-y:auto;overflow-x:hidden;
+    display:flex;flex-direction:column;
+  }
+  .home-screen-content{
+    display:grid;
+    grid-template-rows:auto auto auto auto auto auto;
+    grid-auto-rows:auto;
+    gap:clamp(8px,1.15vh,14px);
+    flex:0 0 auto;min-height:0;width:100%;
+  }
+  .brand-hero{min-height:clamp(92px,13vh,150px)}
+  .game-grid{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-rows:repeat(2,minmax(150px,auto)) !important;
+    grid-auto-flow:row;align-items:stretch;gap:clamp(8px,1.2vh,14px);
+    min-height:0;height:auto;
+  }
+  .game-grid>.game-card{height:auto;min-height:150px;width:100%;min-width:0}
+  .game-grid>#league{
+    grid-column:1 / -1;grid-row:auto;justify-self:center;
+    width:min(50%,520px);height:auto;min-height:142px;
+  }
+  .exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
+  .exercise-card{height:auto;min-height:clamp(92px,12vh,132px)}
+  .install-footer{min-height:clamp(100px,15vh,165px);flex-shrink:0}
+}
+@media (min-width:701px) and (max-height:850px){
+  .home-screen{overflow-y:auto}
+  .home-screen-content{gap:7px}
+  .brand-hero{min-height:82px}
+  .game-grid{grid-template-rows:repeat(2,minmax(126px,auto)) !important}
+  .game-grid>.game-card{min-height:126px}
+  .game-grid>#league{min-height:118px}
+  .exercise-card{min-height:82px}
+  .install-footer{min-height:92px}
+}
