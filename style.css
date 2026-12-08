@@ -11,3 +11,28 @@
 .admin-link{display:flex;align-items:center;justify-content:center;min-height:54px;padding:14px;background:#efa05c;color:#101820;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;margin:18px 0 12px;width:100%;box-sizing:border-box}
 
 .player-statistics{margin:22px 0}.player-statistics h2{color:var(--accent);font-size:17px}.player-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-stat-grid>div{background:var(--panel);border:1px solid #293849;border-radius:10px;padding:12px;text-align:center;min-width:0}.player-stat-grid b{display:block;color:var(--accent);font-size:clamp(18px,5vw,25px);overflow-wrap:anywhere}.player-stat-grid small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+
+/* V7.1.0 – mobiele challenge- en statistiekenpagina's */
+.stats-tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
+.stats-tabs button{flex:0 0 auto;border:1px solid #a95813;border-radius:9px;background:#202326;color:#f5f5f5;padding:10px 13px;font-weight:700}
+.stats-tabs button.selected{background:linear-gradient(180deg,#ff9b20,#e87508);color:#111}
+.stats-results{min-height:80px}
+.exercise-stat,.challenge-create,.challenge-item{background:#151719;border:1px solid #75400f;border-radius:12px;padding:14px;margin:10px 0}
+.exercise-stat h3,.challenge-create h2{margin-top:0;color:#ffb347}
+.exercise-stat .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.exercise-stat .stat-grid>div{background:#202326;border-radius:8px;padding:10px;text-align:center}
+.exercise-stat .stat-grid b{display:block;font-size:21px;color:#ffb347}
+.exercise-stat .stat-grid small{color:#ccc}
+.challenge-hub{display:grid;gap:18px}
+.challenge-create form{display:grid;gap:11px}
+.challenge-create label{display:grid;gap:6px;font-size:14px;color:#ddd}
+.challenge-create input,.challenge-create select{width:100%;min-height:44px;background:#202326;color:#fff;border:1px solid #a95813;border-radius:7px;padding:9px}
+.challenge-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.challenge-item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.challenge-item small{display:block;color:#bbb;margin-top:5px}
+.challenge-item p{margin:7px 0 0;color:#ddd}
+.challenge-actions{display:flex;gap:6px;flex-wrap:wrap}
+.challenge-actions button{background:linear-gradient(180deg,#ff9b20,#e87508);color:#111;border:1px solid #ffb34d;border-radius:7px;padding:8px 11px;font-weight:700}
+@media(max-width:520px){.challenge-item{align-items:flex-start;flex-direction:column}.challenge-actions{width:100%}.challenge-actions button{flex:1}.challenge-form-grid{grid-template-columns:1fr 1fr}}
+.season-picker{display:grid;gap:7px;margin:10px 0 16px;color:#ddd}.season-picker select{min-height:44px;background:#202326;color:#fff;border:1px solid #a95813;border-radius:8px;padding:8px}.my-ranking-row{background:#33200f!important;outline:1px solid #f58212}.league-division{margin:18px 0}.league-division h2,.competition-fixtures h2{color:#ffb347}.competition-fixtures{margin-top:24px}.competition-data .detail-table{min-width:520px}
+.exercise-stat-button{width:100%;text-align:left;color:#fff;cursor:pointer}.exercise-stat-button h3{margin:0 0 10px}.exercise-stat-button>small{display:block;color:#ffb347;margin-top:8px;font-weight:700}
