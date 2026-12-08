@@ -25,7 +25,6 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
     <button class="game-card" id="free"><span class="game-icon people-icon" aria-hidden="true">♙<b>♟</b></span><strong>Vrij spelen</strong><span class="game-description">Speel een losse wedstrijd<br>tegen elkaar.</span><span class="game-start">Starten <b>›</b></span></button>
     <button class="game-card" id="challenge"><span class="game-icon challenge-icon" aria-hidden="true">⚔</span><strong>Challenge match</strong><span class="game-description">Daag een clubspeler uit en<br>hou je statistieken bij.</span><span class="pin-note">🔒 Login met je persoonlijke PIN-code</span><span class="game-start">Starten <b>›</b></span></button>
     <button class="game-card" id="league"><span class="game-icon trophy-icon" aria-hidden="true">♜<b>★</b></span><strong>League</strong><span class="game-description">Speel je wedstrijd binnen<br>de Bal Enzo League.</span><span class="game-start">Starten <b>›</b></span></button>
-    <button class="game-card" id="ladder"><span class="game-icon podium-icon" aria-hidden="true"><i>2</i><b>1</b><i>3</i></span><strong>Ladder</strong><span class="game-description">Speel ladderwedstrijden<br>en klim in het klassement.</span><span class="game-start">Starten <b>›</b></span></button>
   </section>
   <h2 class="exercise-heading">Trainingsoefeningen</h2>
   <section class="exercise-grid" aria-label="Trainingsoefeningen">
@@ -52,13 +51,12 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
 </section><div class="status"></div>`);
 $('.screen').classList.add('home-screen');
 if(window.QRCode)new QRCode($('#qr'),{text:APP_URL,width:240,height:240,colorDark:'#08090b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#ladder').onclick=()=>showTabletTeaser('ladder');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId)$('#resume-match').onclick=()=>openMatch(activeMatchId);
+$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId)$('#resume-match').onclick=()=>openMatch(activeMatchId);
 }
 function showTabletTeaser(kind){
  const info={
   league:{icon:'🏆',title:'Bal Enzo League',tag:'Strijd mee voor de titel!',body:'Een echte clubcompetitie met vaste tegenstanders, klassementen en promotie en degradatie. Speel je wedstrijden en probeer kampioen van jouw reeks te worden.',extra:'Nieuwe competitie start op 11 januari 2027.',cta:'Bekijk League-wedstrijden'},
   challenge:{icon:'⚔️',title:'Challenge Match',tag:'Daag iemand uit!',body:'Speel een rechtstreeks duel tegen een andere clubspeler. Kies een geplande uitdaging of start samen ter plekke een nieuwe wedstrijd. Geen competitieklassement, wel eer en persoonlijke statistieken.',extra:'Beide spelers bevestigen met hun persoonlijke PIN.',cta:'Verder naar Challenge Match'},
-  ladder:{icon:'📈',title:'Dartsladder',tag:'Werk jezelf naar de top!',body:'Neem het op tegen andere spelers en probeer plaatsen te stijgen in het klassement. Win wedstrijden en klim stap voor stap richting de eerste plaats.',extra:'Je kan op elk moment aansluiten, ook wanneer het seizoen al bezig is.',cta:'Bekijk Ladder-wedstrijden'}
  }[kind];
  const d=modal(`<div class="tablet-teaser"><div class="teaser-icon">${info.icon}</div><p class="teaser-kicker">BAL ENZO DARTS</p><h2>${info.title}</h2><h3>${info.tag}</h3><p>${info.body}</p><div class="teaser-extra">${info.extra}</div><div class="actions"><button id="teaser-back">Terug</button><button id="teaser-go" class="primary">${info.cta}</button></div></div>`);
  d.querySelector('#teaser-back').onclick=()=>d.remove();
