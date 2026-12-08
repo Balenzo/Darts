@@ -1,4 +1,4 @@
-BAL ENZO DARTS – V7.3.0
+BAL ENZO DARTS – V7.3.1
 Zelfregistratie, clubprofielen en automatische competitieaansluiting
 
 INHOUD
@@ -15,7 +15,7 @@ INHOUD
 INSTALLATIE
 1. Maak voor de zekerheid een export/backup van de Supabase-database.
 2. Open Supabase > SQL Editor.
-3. Voer BAL_ENZO_V7.3.0_REGISTRATIE_LEAGUE.sql volledig uit.
+3. Voer BAL_ENZO_V7.3.1_REGISTRATIE_LEAGUE.sql volledig uit.
 4. Vervang de bestaande frontendbestanden door de inhoud van deze ZIP en publiceer de volledige map naar de bestaande GitHub Pages-branch.
 5. Open de app opnieuw. Bij oude installaties kan het helpen de PWA te sluiten en opnieuw te openen zodat de nieuwe service-worker-cache wordt geladen.
 6. Log in als beheerder en open Beheer > Clubspelers.
@@ -28,7 +28,7 @@ REGISTRATIE VOOR LEDEN
 - De ADO-koppeling blijft een afzonderlijke koppeling en wordt niet vervangen door de clubprofielkoppeling.
 
 BELANGRIJKE RANDVOORWAARDEN
-- De automatische profielmatch gebruikt exact dezelfde voor- en achternaam. Bij dubbele namen wordt bewust niet geraden.
+- De profielherkenning gebruikt naamgelijkenis om suggesties te tonen, maar koppelt nooit automatisch op basis van een gelijkenisscore. De speler bevestigt expliciet de juiste clubspeler. Een profiel dat al aan een ander account gekoppeld is, wordt niet aangeboden en kan niet opnieuw gekoppeld worden.
 - Nieuwe spelers worden alleen in de League opgenomen als er in het concept nog een plaats beschikbaar is. De startlijst bevat 31 spelers en de beoogde reeksverdeling is 8 + 8 + 8 + 7.
 - Nieuwe spelers na de League-start worden niet toegevoegd aan de lopende League, maar kunnen wel lid worden en onderaan de actieve Dartsladder aansluiten.
 - Deze update is lokaal gecontroleerd op JavaScript-syntaxis en ZIP-integriteit. De SQL moet nog in de eigen Supabase-omgeving worden uitgevoerd en daar functioneel worden getest. Er is vanuit deze omgeving geen wijziging aan GitHub of Supabase uitgevoerd.

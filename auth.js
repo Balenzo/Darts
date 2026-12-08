@@ -34,8 +34,28 @@ async function avatarBlob(file){const img=new Image(),url=URL.createObjectURL(fi
 async function setupClubMembership(out){
  const box=out.querySelector('#club-membership');if(!box)return;
  try{
-  const r=await sb.rpc('app_register_my_club_player');if(r.error)throw r.error;
-  const d=r.data||{};box.className='notice';
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;
+  const uid=sessionData.session?.user?.id;if(!uid)throw Error('Log opnieuw in om je clubprofiel te koppelen.');
+  const mine=await sb.from('club_players').select('id,display_name,profile_id').eq('profile_id',uid).maybeSingle();
+  if(mine.error)throw mine.error;
+  let result;
+  if(mine.data){result=await sb.rpc('app_register_my_club_player');if(result.error)throw result.error;}
+  else{
+   const pr=await sb.from('profiles').select('first_name,last_name').eq('id',uid).single();if(pr.error)throw pr.error;
+   const all=await sb.from('club_players').select('id,first_name,last_name,display_name,profile_id,active').eq('active',true).limit(1000);if(all.error)throw all.error;
+   const clean=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+   const distance=(a,b)=>{const row=Array.from({length:b.length+1},(_,i)=>i);let prev=row;for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[b.length];};
+   const first=clean(pr.data.first_name),last=clean(pr.data.last_name),full=clean(first+' '+last);
+   const candidates=all.data.filter(x=>!x.profile_id||x.profile_id===uid).map(x=>{const f=clean(x.first_name),l=clean(x.last_name),d=clean(x.display_name);let score=Math.min(distance(full,d),distance(full,f+' '+l));if(f===first)score=Math.min(score,Math.max(0,distance(last,l)-2));if(d.includes(full)||full.includes(d))score=Math.min(score,1);return {x,score};}).filter(x=>x.score<=Math.max(3,Math.floor(full.length*.38))).sort((a,b)=>a.score-b.score).slice(0,5);
+   box.className='notice';
+   box.innerHTML=`<h2>Bal Enzo Darts-clubprofiel</h2><p>We zoeken een bestaand clubprofiel dat bij jouw naam past. Kies je eigen profiel als je al op de clublijst staat.</p><div class="club-profile-suggestions"></div><p class="club-link-status" role="status"></p><button type="button" class="auth-secondary" id="club-new-profile">Ik ben nieuw – maak een clubprofiel aan</button>`;
+   const list=box.querySelector('.club-profile-suggestions'),status=box.querySelector('.club-link-status');
+   if(candidates.length){for(const {x,score} of candidates){const b=document.createElement('button');b.type='button';b.className='item';b.textContent=(x.display_name||[x.first_name,x.last_name].join(' '))+(score===0?' · sterke overeenkomst':' · mogelijke overeenkomst');b.onclick=async()=>{if(!confirm('Is dit jouw bestaande clubprofiel: '+(x.display_name||x.first_name+' '+x.last_name)+'?'))return;b.disabled=true;try{const r=await sb.rpc('app_register_my_club_player',{p_player_id:x.id});if(r.error)throw r.error;renderAccount();}catch(e){status.textContent=e.message;b.disabled=false;}};list.append(b);}}
+   else list.textContent='We vonden geen duidelijke overeenkomst.';
+   box.querySelector('#club-new-profile').onclick=async()=>{if(!confirm('Geen van de voorgestelde spelers is van jou? Maak dan een nieuw clubprofiel aan.'))return;const b=box.querySelector('#club-new-profile');b.disabled=true;try{const r=await sb.rpc('app_register_my_club_player',{p_player_id:null});if(r.error)throw r.error;renderAccount();}catch(e){status.textContent=e.message;b.disabled=false;}};
+   return;
+  }
+  const d=result.data||{};box.className='notice';
   box.innerHTML=`<h2>Bal Enzo Darts-clubprofiel</h2><p>${esc(d.message||'Je clubprofiel is gekoppeld.')}</p><p><b>${esc(d.player_name||'')}</b></p>${d.league_enrolled?'<p>🏆 Je bent ingeschreven voor de League.</p><button id="league-withdraw" class="auth-secondary">Uitschrijven voor de League</button>':''}${d.ladder_enrolled?'<p>🎯 Je staat op de Dartsladder.</p>':''}`;
   const b=box.querySelector('#league-withdraw');if(b)b.onclick=async()=>{if(!confirm('Wil je je uitschrijven voor de komende League? Je blijft lid van de club en de Dartsladder.'))return;b.disabled=true;try{const w=await sb.rpc('app_withdraw_from_draft_league');if(w.error)throw w.error;box.querySelector('p').textContent=w.data?.message||'Je bent uitgeschreven.';b.remove();}catch(e){box.querySelector('p').textContent=e.message;b.disabled=false;}};
  }catch(e){box.className='notice';box.textContent='Clubprofiel kon niet gekoppeld worden: '+e.message;}
