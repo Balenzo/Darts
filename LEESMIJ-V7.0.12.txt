@@ -1,0 +1,38 @@
+BAL ENZO DARTS – V7.0.12
+
+Gebaseerd op V7.0.10 (2x2 responsief).
+
+AANGEPAST
+- Mobiele routes Ladder, Bal Enzo League, Challenge Match en Mijn profiel vereisen nu een ingelogde gebruiker.
+- Wie niet is ingelogd en op een afgeschermd onderdeel klikt, krijgt het bestaande login-/registratiescherm onder Profiel.
+- Na succesvol inloggen wordt de gebruiker automatisch teruggestuurd naar het onderdeel dat hij/zij wilde openen.
+- Op Mijn profiel worden persoonlijke dartsstatistieken geladen via app_get_my_player en get_player_darts_statistics, zodra het account aan een clubspeler gekoppeld is.
+- Tabletstartscherm: de oude knop Training is vervangen door Challenge match.
+- Tabletstartscherm: vier trainingsoefeningen (Scoring, Dubbels, Checkouts, Bullseye) staan onder de speltypeknoppen.
+- Challenge match op het tablet toont de geplande/geaccepteerde challengewedstrijden die de tablet-API aanlevert. Beide spelers moeten hun persoonlijke PIN bevestigen bij de start, via de bestaande startbevestiging.
+- Cacheversie verhoogd naar V7.0.12.
+
+BELANGRIJKE BEPERKINGEN
+- De vier individuele oefenkaarten zijn op dit moment presentatiewerk. De aparte oefenregistratie en het opslaan van oefenstatistieken zijn nog niet aangesloten op de database. Bij aanklikken wordt dit expliciet gemeld; er wordt geen nepresultaat opgeslagen.
+- De Challenge Match-kaart op het tablet toont uitdagingen die via de mobiele challengeflow zijn aangemaakt en aanvaard. Deze tabletkaart maakt zelf geen nieuwe uitdaging aan.
+- De bestaande mobiele League/Ladder schermen behouden hun huidige inhoud; deze update voegt de loginbeveiliging toe, niet een volledig nieuw mobiel competitieoverzicht.
+- Persoonlijke dartsstatistieken verschijnen alleen wanneer het ingelogde account gekoppeld is aan een clubspeler en er statistieken beschikbaar zijn.
+
+INSTALLATIE
+1. Maak eerst een kopie van je huidige GitHub-bestanden.
+2. Pak deze ZIP uit.
+3. Vervang de bestaande appbestanden door de bestanden uit deze ZIP (bestanden staan in de hoofdmap van het ZIP-bestand).
+4. Commit/push naar GitHub Pages.
+5. Open de app opnieuw en vernieuw. De service worker gebruikt nu cache V7.0.12.
+
+DATABASE
+Geen SQL-wijzigingen vereist voor deze frontend-update. De update gebruikt bestaande RPC's:
+- app_get_my_player
+- get_player_darts_statistics
+- app_get_tablet_home
+- reserve_board_match
+- get_board_match_state
+- confirm_match_start
+
+
+V7.0.12: Speltype- en oefenknoppen zijn op gelijke hoogtes uitgelijnd. De knoppen staan onderaan elke kaart, ook wanneer tekst of PIN-melding verschilt.

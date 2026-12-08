@@ -239,3 +239,50 @@ body{background:var(--be-black);color:var(--be-white)}
 .exercise-card>small{font-size:clamp(8px,1.2vh,12px);line-height:1.2;color:#eee}
 .exercise-card>em{width:100%;margin-top:3px;padding:5px 2px;border-radius:7px;background:linear-gradient(180deg,#ff9416,#f07800);font-size:clamp(10px,1.5vh,15px);font-style:normal;font-weight:800}
 @media(max-width:700px){.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.exercise-card{min-height:95px;padding:4px 2px}.exercise-card>b{font-size:clamp(10px,2.8vw,14px)}.exercise-card>small{font-size:clamp(7px,1.9vw,10px)}.exercise-card>em{font-size:clamp(8px,2.2vw,11px);padding:4px 1px}.pin-note{font-size:clamp(7px,1.8vw,10px);padding:2px 4px}}
+
+/* V7.0.12 – speltypekaarten en actieknoppen overal exact uitlijnen */
+.home-screen .game-card,
+.game-card{
+  justify-content:flex-start;
+  align-items:stretch;
+  height:100%;
+}
+.home-screen .game-card .game-icon,
+.game-card .game-icon{
+  flex:0 0 clamp(25px,8vw,42px);
+  align-self:center;
+  width:100%;
+}
+.home-screen .game-card>strong,
+.game-card>strong{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:1.1em;
+  width:100%;
+  text-align:center;
+}
+.home-screen .game-card .game-description,
+.game-card .game-description{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  min-height:2.45em;
+  width:100%;
+  text-align:center;
+}
+.home-screen .game-card .pin-note,
+.game-card .pin-note{
+  min-height:1.35em;
+  align-self:center;
+}
+.home-screen .game-card .game-start,
+.game-card .game-start{
+  flex:0 0 auto;
+  margin-top:auto;
+  align-self:stretch;
+}
+.home-screen .exercise-card,
+.exercise-card{height:100%;justify-content:flex-start}
+.home-screen .exercise-card>em,
+.exercise-card>em{margin-top:auto;flex:0 0 auto}
