@@ -1,0 +1,30 @@
+BAL ENZO DARTS – V7.2.1
+
+Deze update bouwt verder op V7.2.0.
+
+AANGEPAST
+- De voorlopige League-startlijst is bijgewerkt volgens de aangeleverde Sportconnexions-screenshots.
+- Plaats 28 is niet zichtbaar op de screenshots en is bewust niet ingevuld.
+- Er zijn 31 zichtbare spelers: 3 reeksen van 8 en 1 reeks van 7.
+- In Beheer > Clubspelers staat een knop om alle 31 namen automatisch aan te maken/aan te vullen. Bestaande clubspelers worden op naam herkend en niet opnieuw aangemaakt.
+- In Beheer > League kan de voorlopige ranking nog aangepast worden zolang het seizoen een concept is.
+- Bij opslaan worden de vier reeksen ingesteld op 8, 8, 8 en 7 spelers.
+
+INSTALLATIE
+1. Maak een back-up van de huidige websitebestanden.
+2. Vervang de bestaande frontendbestanden door de bestanden uit deze ZIP.
+3. Open Beheer > Clubspelers en klik op “31 League-spelers automatisch aanmaken / aanvullen”.
+4. Controleer de namen en ga daarna naar Beheer > League om de voorlopige indeling op te slaan.
+5. Controleer in Supabase dat de League nog de status concept/draft heeft voordat je de startindeling opslaat.
+
+DATABASE
+- Voor de hierboven beschreven clubspelers en voorlopige indeling worden bestaande beheer-RPC's gebruikt.
+- Er is voor deze V7.2.1-wijziging geen bijkomende SQL-migratie toegevoegd.
+- De V7.1.0 SQL blijft afzonderlijk vereist indien die nog niet eerder in Supabase werd uitgevoerd.
+
+NOG NIET OPGELOST / NOG TE TESTEN
+- Automatische League-inschrijving bij accountregistratie en spelerkoppeling, inclusief zelf uitschrijven vóór de start, is in deze update nog niet geïmplementeerd.
+- Afsluiten van inschrijvingen zodra de League start, en het blokkeren van nieuwe League-deelnemers via backendcontrole, moet nog worden toegevoegd.
+- De Ladder moet onafhankelijk open blijven voor nieuwe spelers.
+- De Sportconnexions-ranking toont geen plaats 28; de ontbrekende speler is niet opgenomen.
+- Test de admin-RPC's en het opslaan van de divisies in Supabase vóór publicatie.

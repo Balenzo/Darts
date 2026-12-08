@@ -52,7 +52,17 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
 </section><div class="status"></div>`);
 $('.screen').classList.add('home-screen');
 if(window.QRCode)new QRCode($('#qr'),{text:APP_URL,width:240,height:240,colorDark:'#08090b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=showChallengeOptions;$('#ladder').onclick=()=>showCompetitionMatches('ladder');$('#league').onclick=()=>showCompetitionMatches('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId)$('#resume-match').onclick=()=>openMatch(activeMatchId);
+$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#ladder').onclick=()=>showTabletTeaser('ladder');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId)$('#resume-match').onclick=()=>openMatch(activeMatchId);
+}
+function showTabletTeaser(kind){
+ const info={
+  league:{icon:'🏆',title:'Bal Enzo League',tag:'Strijd mee voor de titel!',body:'Een echte clubcompetitie met vaste tegenstanders, klassementen en promotie en degradatie. Speel je wedstrijden en probeer kampioen van jouw reeks te worden.',extra:'Nieuwe competitie start op 11 januari 2027.',cta:'Bekijk League-wedstrijden'},
+  challenge:{icon:'⚔️',title:'Challenge Match',tag:'Daag iemand uit!',body:'Speel een rechtstreeks duel tegen een andere clubspeler. Kies een geplande uitdaging of start samen ter plekke een nieuwe wedstrijd. Geen competitieklassement, wel eer en persoonlijke statistieken.',extra:'Beide spelers bevestigen met hun persoonlijke PIN.',cta:'Verder naar Challenge Match'},
+  ladder:{icon:'📈',title:'Dartsladder',tag:'Werk jezelf naar de top!',body:'Neem het op tegen andere spelers en probeer plaatsen te stijgen in het klassement. Win wedstrijden en klim stap voor stap richting de eerste plaats.',extra:'Je kan op elk moment aansluiten, ook wanneer het seizoen al bezig is.',cta:'Bekijk Ladder-wedstrijden'}
+ }[kind];
+ const d=modal(`<div class="tablet-teaser"><div class="teaser-icon">${info.icon}</div><p class="teaser-kicker">BAL ENZO DARTS</p><h2>${info.title}</h2><h3>${info.tag}</h3><p>${info.body}</p><div class="teaser-extra">${info.extra}</div><div class="actions"><button id="teaser-back">Terug</button><button id="teaser-go" class="primary">${info.cta}</button></div></div>`);
+ d.querySelector('#teaser-back').onclick=()=>d.remove();
+ d.querySelector('#teaser-go').onclick=()=>{d.remove();if(kind==='challenge')showChallengeOptions();else showCompetitionMatches(kind);};
 }
 function showChallengeOptions(){
  const d=modal(`<h2>Challenge match</h2><p>Kies hoe jullie willen spelen.</p><div class="challenge-choice-list"><button class="challenge-choice" id="planned"><b>Geplande challenge</b><small>Kies een uitdaging die eerder via de mobiele app werd afgesproken.</small><span>Geplande wedstrijden ›</span></button><button class="challenge-choice" id="onsite"><b>Nieuwe challenge ter plekke</b><small>Kies twee clubspelers en start onmiddellijk. Beide spelers bevestigen met hun PIN.</small><span>Nu spelen ›</span></button></div><div class="actions"><button id="close">Terug</button></div>`);
