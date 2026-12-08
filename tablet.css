@@ -314,3 +314,320 @@ body{background:var(--be-black);color:var(--be-white)}
 @media(max-width:360px){
   .home-screen .game-grid #league,.game-grid #league{width:50%;}
 }
+
+/* V7.3.8 – robuuste tabletindeling: geen vaste/overlappende gridrijen */
+@media (min-width:701px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  .home-screen{
+    width:100%;max-width:1180px;height:100dvh;max-height:100dvh;
+    min-height:0;overflow-y:auto;overflow-x:hidden;
+    display:flex;flex-direction:column;
+  }
+  .home-screen-content{
+    display:grid;
+    grid-template-rows:auto auto auto auto auto auto;
+    grid-auto-rows:auto;
+    gap:clamp(8px,1.15vh,14px);
+    flex:0 0 auto;min-height:0;width:100%;
+  }
+  .brand-hero{min-height:clamp(92px,13vh,150px)}
+  .game-grid{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-rows:repeat(2,minmax(150px,auto)) !important;
+    grid-auto-flow:row;align-items:stretch;gap:clamp(8px,1.2vh,14px);
+    min-height:0;height:auto;
+  }
+  .game-grid>.game-card{height:auto;min-height:150px;width:100%;min-width:0}
+  .game-grid>#league{
+    grid-column:1 / -1;grid-row:auto;justify-self:center;
+    width:min(50%,520px);height:auto;min-height:142px;
+  }
+  .exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
+  .exercise-card{height:auto;min-height:clamp(92px,12vh,132px)}
+  .install-footer{min-height:clamp(100px,15vh,165px);flex-shrink:0}
+}
+@media (min-width:701px) and (max-height:850px){
+  .home-screen{overflow-y:auto}
+  .home-screen-content{gap:7px}
+  .brand-hero{min-height:82px}
+  .game-grid{grid-template-rows:repeat(2,minmax(126px,auto)) !important}
+  .game-grid>.game-card{min-height:126px}
+  .game-grid>#league{min-height:118px}
+  .exercise-card{min-height:82px}
+  .install-footer{min-height:92px}
+}
+
+/* V7.3.9 – compactere tabletweergave zodat ook de installatie/QR-sectie zichtbaar blijft */
+@media (min-width:701px) and (max-height:950px){
+  .home-screen-content{gap:5px;padding-top:2px;padding-bottom:2px}
+  .brand-hero{min-height:68px;padding-top:0}
+  .brand-mark{width:48px;height:48px}
+  .brand-hero h2{font-size:clamp(21px,3.2vh,32px);margin:2px 0 0}
+  .brand-hero p{font-size:clamp(11px,1.45vh,15px);margin-top:0}
+  .game-grid{grid-template-rows:repeat(2,minmax(106px,auto)) !important;gap:6px}
+  .game-grid>.game-card{min-height:106px;padding:5px 8px;gap:2px}
+  .game-grid #league{min-height:98px;padding:5px 8px}
+  .game-grid .game-icon{flex-basis:27px;height:27px;font-size:27px}
+  .game-grid .game-card>strong{font-size:clamp(17px,2.5vh,24px)}
+  .game-grid .game-description{font-size:clamp(10px,1.35vh,13px);min-height:2.1em}
+  .game-grid .game-start{min-height:32px;padding:4px 8px;font-size:clamp(13px,1.7vh,16px)}
+  .exercise-heading{font-size:clamp(15px,2.1vh,21px);line-height:1.05}
+  .exercise-card{min-height:68px;padding:4px 3px;gap:2px}
+  .exercise-card>span{font-size:24px}
+  .exercise-card>b{font-size:clamp(11px,1.5vh,15px)}
+  .exercise-card>small{font-size:clamp(8px,1.05vh,10px)}
+  .exercise-card>em{font-size:clamp(9px,1.25vh,12px);padding:3px 2px;margin-top:1px}
+  .install-footer{min-height:68px;padding:4px 4px 2px;gap:8px}
+  .install-phone img{width:42px;height:42px}
+  .install-copy h3{font-size:clamp(14px,1.9vh,19px);margin:0}
+  .install-copy ol,.install-hint{font-size:9px;line-height:1.15;margin:2px 0}
+  .qr{width:64px;height:64px;padding:3px}
+  .qr-wrap small{font-size:7px}
+}
+
+/* V7.3.10 – extra compacte vaste tabletstartpagina */
+@media (min-width:701px) and (max-height:1100px){
+  .home-screen{height:100dvh;max-height:100dvh;min-height:0;overflow:hidden;padding:5px 12px;gap:4px}
+  .home-screen-content{flex:1 1 auto;min-height:0;height:100%;grid-template-rows:minmax(0,1fr) auto minmax(0,2.1fr) auto minmax(0,1fr) auto;gap:4px;padding:0}
+  .home-screen .top{height:32px;min-height:32px;padding-bottom:3px}
+  .home-screen .top img{height:26px;width:26px}
+  .brand-hero{min-height:0;height:100%;padding:0 6px;justify-content:center}
+  .brand-mark{width:clamp(34px,4.2vh,46px);height:clamp(34px,4.2vh,46px)}
+  .brand-hero h2{font-size:clamp(19px,2.5vh,26px);margin:1px 0 0;line-height:1}
+  .brand-hero p{font-size:clamp(10px,1.25vh,13px);margin:1px 0 0;line-height:1.1}
+  .brand-darts{display:none}
+  .choose-heading{gap:7px}
+  .choose-heading>span{font-size:clamp(20px,2.6vh,28px)}
+  .choose-heading h2{font-size:clamp(17px,2.4vh,24px);line-height:1}
+  .choose-heading i{height:2px;margin:3px auto 0}
+  .game-grid{grid-template-rows:minmax(0,1fr) minmax(0,.82fr) !important;gap:5px;min-height:0;height:100%}
+  .game-grid>.game-card{min-height:0;height:100%;padding:4px 7px;gap:1px;border-width:1.5px;border-radius:12px}
+  .game-grid #league{min-height:0;height:100%;width:min(48%,440px);padding:3px 7px}
+  .game-grid .game-icon{flex:0 0 clamp(20px,2.8vh,29px);height:clamp(20px,2.8vh,29px);font-size:clamp(20px,2.8vh,29px)}
+  .game-grid .game-card>strong{font-size:clamp(14px,1.9vh,19px);line-height:1.05}
+  .game-grid .game-description{font-size:clamp(8px,1.1vh,11px);line-height:1.1;min-height:2.1em}
+  .game-grid .pin-note{font-size:clamp(7px,.9vh,9px);padding:1px 4px;min-height:0}
+  .game-grid .game-start{min-height:clamp(24px,3.2vh,34px);font-size:clamp(12px,1.6vh,16px);padding:2px 6px;margin-top:auto;border-radius:8px}
+  .exercise-heading{font-size:clamp(13px,1.8vh,18px);line-height:1;gap:6px}
+  .exercise-heading:before,.exercise-heading:after{height:2px}
+  .exercise-grid{height:100%;min-height:0;gap:5px}
+  .exercise-card{height:100%;min-height:0;padding:3px 2px;gap:1px;border-radius:9px}
+  .exercise-card>span{font-size:clamp(17px,2.4vh,24px)}
+  .exercise-card>b{font-size:clamp(9px,1.25vh,12px);line-height:1}
+  .exercise-card>small{font-size:clamp(7px,.85vh,9px);line-height:1.05}
+  .exercise-card>em{font-size:clamp(8px,1.05vh,11px);padding:3px 1px;margin-top:auto}
+  .install-footer{min-height:0;height:clamp(48px,6.2vh,62px);padding:3px 4px;gap:6px;grid-template-columns:minmax(0,1fr) auto;overflow:hidden}
+  .install-phone,.install-copy ol,.install-hint,.qr-wrap small{display:none !important}
+  .install-copy h3{font-size:clamp(12px,1.7vh,17px);margin:0;line-height:1.05}
+  .qr{width:clamp(42px,5.6vh,56px);height:clamp(42px,5.6vh,56px);padding:2px}
+}
+
+/* Cricket scoreboard – anonymous free-play mode */
+.cricket-board{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);min-height:0;flex:1;overflow:auto;background:linear-gradient(145deg,#102d43,#071a2c);border:1px solid #d5a900;border-radius:14px;padding:clamp(8px,1.3vh,16px)}
+.cricket-score-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cricket-player{display:grid;grid-template-columns:1fr auto;align-items:center;background:#102e58;border:2px solid #34778b;border-radius:10px;padding:8px 12px}.cricket-player.turn{border-color:#ffcc00;box-shadow:0 0 12px #ffcc0066}.cricket-player b{font-size:clamp(15px,2.1vh,24px)}.cricket-player strong{grid-row:span 2;font-size:clamp(30px,5vh,58px);color:#ffd21c}.cricket-player small{font-size:11px;color:#a9c7d7}.cricket-darts{text-align:center;font-size:clamp(14px,1.9vh,21px);font-weight:bold;color:#ffdc43}.cricket-grid{display:grid;grid-template-columns:.75fr 1fr 1fr;gap:3px;flex:1;min-height:0}.cricket-grid-head,.cricket-target,.cricket-mark{display:grid;place-items:center;background:#123d66;border:1px solid #28617b;min-height:clamp(30px,5.2vh,58px)}.cricket-grid-head{font-size:clamp(12px,1.7vh,18px);font-weight:bold;color:#ffdc43}.cricket-target{font-size:clamp(18px,2.8vh,30px);font-weight:bold;background:#0c2438}.cricket-mark{font-size:clamp(20px,3.3vh,36px);font-weight:bold;color:#b9f4ff}.cricket-mark.closed{color:#ffd21c;background:#1a4d5a}.cricket-rule{text-align:center;font-size:clamp(11px,1.45vh,16px);color:#c6dce7;line-height:1.35}.cricket-entry{background:#0b2235;border-radius:10px;padding:8px}.cricket-mult,.cricket-target-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cricket-mult button,.cricket-target-buttons button{min-height:clamp(38px,5.5vh,58px);font-size:clamp(14px,2vh,21px);background:#123d66}.cricket-mult button.selected{background:#dca900;color:#071a2c;border-color:#ffe26a}.cricket-target-buttons{grid-template-columns:repeat(7,1fr);margin-top:7px}.cricket-target-buttons button{background:#174a76;border-color:#d5a900}.cricket-entry p{text-align:center;font-size:12px;color:#b8d5e2;margin:7px 0 0}.cricket-actions{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:7px}.cricket-actions button{min-height:clamp(42px,6vh,60px);font-size:clamp(13px,1.8vh,19px);padding:5px}.cricket-winner{text-align:center;font-size:clamp(22px,3.5vh,36px);font-weight:bold;color:#ffdc43;padding:12px}
+
+
+/* V7.3.12 – Cricket board tuned for Samsung Galaxy Tab A8 portrait.
+   The complete game stays inside the visible viewport; no inner scrolling. */
+.cricket-screen{height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;padding:clamp(6px,1vh,12px);gap:clamp(4px,.65vh,8px)}
+.cricket-screen>.top{height:clamp(36px,4.2vh,48px);min-height:clamp(36px,4.2vh,48px);padding:0 2px 4px;gap:8px}
+.cricket-screen>.top img{width:clamp(28px,3.4vh,38px);height:clamp(28px,3.4vh,38px)}
+.cricket-screen>.top h1{font-size:clamp(16px,2vh,22px)}
+.cricket-screen>.top .smallbtn{padding:6px 10px;font-size:clamp(11px,1.35vh,14px)}
+.cricket-board{flex:1 1 0;min-height:0;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:clamp(4px,.65vh,8px);padding:clamp(6px,.9vh,10px);border-radius:12px}
+.cricket-score-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-height:0}
+.cricket-player{min-width:0;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:5px;padding:5px 8px;border-width:1.5px;border-radius:8px}
+.cricket-player b{font-size:clamp(12px,1.7vh,18px);line-height:1.05;overflow-wrap:anywhere}
+.cricket-player strong{grid-column:2;grid-row:1 / span 2;font-size:clamp(26px,4vh,42px);line-height:1;color:#ffd21c}
+.cricket-player small{font-size:clamp(8px,1.05vh,11px);line-height:1.05}
+.cricket-darts{font-size:clamp(11px,1.45vh,16px);line-height:1.1;padding:1px 0}
+.cricket-grid{grid-template-columns:minmax(52px,.7fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(8,minmax(0,1fr));gap:2px;min-height:0;overflow:hidden}
+.cricket-grid-head,.cricket-target,.cricket-mark{min-height:0;padding:1px;border-radius:4px}
+.cricket-grid-head{font-size:clamp(10px,1.35vh,15px);line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.cricket-target{font-size:clamp(16px,2.4vh,25px);line-height:1}
+.cricket-mark{font-size:clamp(18px,2.8vh,30px);line-height:1}
+.cricket-rule{font-size:clamp(9px,1.15vh,12px);line-height:1.15;padding:0 3px;max-width:100%}
+.cricket-entry{padding:5px;border-radius:8px;display:grid;grid-template-rows:auto auto;gap:5px;min-height:0}
+.cricket-mult{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cricket-mult button{min-height:clamp(32px,4.1vh,44px);padding:3px;font-size:clamp(12px,1.65vh,17px)}
+.cricket-target-buttons{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:0}
+.cricket-target-buttons button{min-width:0;min-height:clamp(38px,5vh,54px);padding:2px 0;font-size:clamp(12px,1.7vh,18px);border-radius:6px}
+.cricket-entry p{font-size:clamp(8px,1vh,10px);line-height:1;margin:0;display:none}
+.cricket-actions{grid-template-columns:1fr 1.25fr 1fr;gap:5px}
+.cricket-actions button{min-width:0;min-height:clamp(36px,4.8vh,52px);padding:3px;font-size:clamp(10px,1.45vh,15px);line-height:1.05}
+.cricket-winner{font-size:clamp(18px,2.6vh,28px);padding:3px}
+@media (orientation:portrait) and (min-width:701px){
+ .cricket-screen{padding:8px;gap:5px}
+ .cricket-board{gap:6px;padding:8px}
+ .cricket-score-row{min-height:64px}
+ .cricket-grid-head,.cricket-target,.cricket-mark{border-radius:5px}
+ .cricket-target-buttons button{min-height:48px}
+}
+@media (max-height:900px){
+ .cricket-screen{padding:5px;gap:3px}
+ .cricket-screen>.top{height:34px;min-height:34px}
+ .cricket-board{gap:3px;padding:5px}
+ .cricket-score-row{min-height:52px}
+ .cricket-target-buttons button{min-height:34px}
+ .cricket-actions button{min-height:34px}
+}
+
+/* V7.3.13 – Samsung Galaxy Tab A8 portrait: fit the complete home screen
+   into the available viewport. This override replaces the conflicting
+   V7.3.8–V7.3.10 height rules above for portrait tablets. */
+@media (min-width:701px) and (orientation:portrait){
+  html,body,#app{height:100%;min-height:0;overflow:hidden}
+  .home-screen{
+    box-sizing:border-box;width:100%;height:100dvh;min-height:0;max-height:100dvh;
+    padding:5px 12px;gap:4px;overflow:hidden;display:flex;flex-direction:column;
+  }
+  .home-screen>.top{flex:0 0 36px;height:36px;min-height:36px;padding:0 2px 3px;gap:8px}
+  .home-screen>.top img{width:28px;height:28px}
+  .home-screen>.top h1{font-size:clamp(14px,1.8vh,19px)}
+  .home-screen>.top .smallbtn{padding:5px 8px;font-size:clamp(10px,1.15vh,13px)}
+  .home-screen-content{
+    flex:1 1 0;height:auto;min-height:0;width:100%;
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(76px,.78fr) minmax(32px,.34fr) minmax(260px,2.6fr) minmax(24px,.28fr) minmax(90px,.9fr) minmax(58px,.58fr);
+    grid-auto-rows:minmax(0,1fr);gap:5px;padding:0;overflow:hidden;
+  }
+  .brand-hero{height:100%;min-height:0;padding:0 5px;gap:1px;justify-content:center}
+  .brand-mark{width:clamp(38px,6vh,66px);height:clamp(38px,6vh,66px)}
+  .brand-hero h2{font-size:clamp(20px,3vh,32px);line-height:1;margin:2px 0 0}
+  .brand-hero p{font-size:clamp(10px,1.45vh,15px);line-height:1.05;margin:2px 0 0}
+  .brand-darts{display:none}
+  .choose-heading{min-height:0;gap:7px;align-self:center}
+  .choose-heading>span{font-size:clamp(18px,2.4vh,25px)}
+  .choose-heading h2{font-size:clamp(16px,2.2vh,23px);line-height:1;margin:0}
+  .choose-heading i{height:2px;margin:3px auto 0}
+  .game-grid{
+    height:100%;min-height:0;display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1fr) minmax(0,.82fr)!important;
+    grid-auto-flow:row;gap:5px;align-items:stretch;overflow:hidden;
+  }
+  .game-grid>.game-card{height:100%;min-height:0;min-width:0;width:100%;padding:5px 7px;gap:2px;border-width:1.5px;border-radius:11px}
+  .game-grid>#league{grid-column:1/-1;grid-row:2;justify-self:center;align-self:stretch;width:min(48%,440px);height:100%;min-height:0;padding:4px 7px}
+  .game-grid .game-icon{flex:0 0 clamp(21px,3vh,31px);height:clamp(21px,3vh,31px);font-size:clamp(21px,3vh,31px)}
+  .game-grid .game-card>strong{font-size:clamp(14px,2vh,21px);line-height:1.05}
+  .game-grid .game-description{font-size:clamp(9px,1.25vh,13px);line-height:1.1;min-height:0}
+  .game-grid .pin-note{font-size:clamp(7px,.95vh,10px);padding:1px 3px;min-height:0}
+  .game-grid .game-start{min-height:clamp(27px,3.8vh,40px);font-size:clamp(12px,1.7vh,18px);padding:3px 6px;margin-top:auto;border-radius:8px}
+  .exercise-heading{align-self:center;min-height:0;font-size:clamp(13px,1.8vh,19px);line-height:1;gap:6px;margin:0}
+  .exercise-grid{height:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:hidden}
+  .exercise-card{height:100%;min-height:0;min-width:0;padding:4px 2px;gap:2px;border-radius:9px}
+  .exercise-card>span{font-size:clamp(17px,2.5vh,26px)}
+  .exercise-card>b{font-size:clamp(9px,1.35vh,14px);line-height:1.05}
+  .exercise-card>small{font-size:clamp(7px,.95vh,10px);line-height:1.05}
+  .exercise-card>em{font-size:clamp(8px,1.1vh,12px);padding:3px 1px;margin-top:auto}
+  .install-footer{height:100%;min-height:0;flex:initial;overflow:hidden;padding:3px 5px;gap:6px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .install-phone,.install-copy ol,.install-hint,.qr-wrap small{display:none!important}
+  .install-copy h3{font-size:clamp(12px,1.65vh,17px);line-height:1.05;margin:0}
+  .qr{width:clamp(44px,6vh,66px);height:clamp(44px,6vh,66px);padding:2px;border-radius:5px}
+  .home-screen>.status{display:none}
+}
+
+/* V7.3.15 – behoud de grotere branding en de originele kaartstijl,
+   maar maak de blokken net compact genoeg voor één scherm op Tab A8. */
+@media (min-width:701px) and (orientation:portrait){
+  html,body,#app{height:100%;min-height:0;overflow:hidden}
+  .home-screen{
+    box-sizing:border-box;width:100%;height:100dvh;min-height:0;max-height:100dvh;
+    padding:6px 12px;gap:5px;overflow:hidden;display:flex;flex-direction:column;
+  }
+  .home-screen>.top{flex:0 0 36px;height:36px;min-height:36px;padding:0 2px 3px;gap:8px}
+  .home-screen>.top img{width:30px;height:30px}
+  .home-screen>.top h1{font-size:clamp(15px,1.9vh,21px)}
+  .home-screen>.top .smallbtn{padding:5px 9px;font-size:clamp(10px,1.2vh,13px)}
+  .home-screen-content{
+    flex:1 1 0;height:auto;min-height:0;width:100%;
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(112px,1.08fr) minmax(40px,.42fr) minmax(245px,2.45fr) minmax(27px,.3fr) minmax(105px,1.05fr) minmax(70px,.7fr);
+    grid-auto-rows:minmax(0,1fr);gap:5px;padding:0;overflow:hidden;
+  }
+  .brand-hero{height:100%;min-height:0;padding:2px 12px 0;gap:1px;justify-content:center}
+  .brand-mark{width:clamp(52px,7.2vh,78px);height:clamp(52px,7.2vh,78px)}
+  .brand-hero h2{font-size:clamp(25px,3.5vh,38px);line-height:1;margin:3px 0 0}
+  .brand-hero p{font-size:clamp(11px,1.55vh,17px);line-height:1.08;margin:2px 0 0}
+  .brand-darts{display:flex;right:3%;top:4%;gap:3px}
+  .brand-darts span{font-size:clamp(26px,4.6vh,48px)}
+  .choose-heading{min-height:0;gap:8px;align-self:center}
+  .choose-heading>span{font-size:clamp(23px,3.1vh,34px)}
+  .choose-heading h2{font-size:clamp(19px,2.8vh,30px);line-height:1;margin:0}
+  .choose-heading i{height:3px;margin:4px auto 0}
+  .game-grid{
+    height:100%;min-height:0;display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr)!important;
+    grid-auto-flow:row;gap:6px;align-items:stretch;overflow:hidden;
+  }
+  .game-grid>.game-card{height:100%;min-height:0;min-width:0;width:100%;padding:7px 9px;gap:3px;border-width:2px;border-radius:15px}
+  .game-grid>#league{grid-column:1/-1;grid-row:2;justify-self:center;align-self:stretch;width:min(48%,440px);height:100%;min-height:0;padding:6px 9px}
+  .game-grid .game-icon{flex:0 0 clamp(27px,4vh,42px);height:clamp(27px,4vh,42px);font-size:clamp(27px,4vh,42px)}
+  .game-grid .game-card>strong{font-size:clamp(17px,2.45vh,26px);line-height:1.05}
+  .game-grid .game-description{font-size:clamp(10px,1.45vh,15px);line-height:1.13;min-height:0}
+  .game-grid .pin-note{font-size:clamp(8px,1.05vh,11px);padding:2px 4px;min-height:0}
+  .game-grid .game-start{min-height:clamp(30px,4.1vh,44px);font-size:clamp(14px,2vh,21px);padding:4px 7px;margin-top:auto;border-radius:10px}
+  .exercise-heading{align-self:center;min-height:0;font-size:clamp(15px,2.1vh,22px);line-height:1;gap:7px;margin:0}
+  .exercise-grid{height:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:hidden}
+  .exercise-card{height:100%;min-height:0;min-width:0;padding:5px 3px;gap:3px;border-radius:11px}
+  .exercise-card>span{font-size:clamp(20px,3vh,31px)}
+  .exercise-card>b{font-size:clamp(10px,1.55vh,16px);line-height:1.05}
+  .exercise-card>small{font-size:clamp(8px,1.1vh,11px);line-height:1.08}
+  .exercise-card>em{font-size:clamp(9px,1.3vh,14px);padding:4px 2px;margin-top:auto}
+  .install-footer{height:100%;min-height:0;flex:initial;overflow:hidden;padding:5px 5px;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .install-phone{display:none}
+  .install-copy h3{font-size:clamp(14px,2vh,21px);line-height:1.08;margin:0}
+  .install-copy ol,.install-hint{display:none!important}
+  .qr{width:clamp(58px,7.6vh,80px);height:clamp(58px,7.6vh,80px);padding:3px;border-radius:7px}
+  .qr-wrap small{display:none}
+  .home-screen>.status{display:none}
+}
+
+
+/* V7.3.16 – originele hero/branding uit de grote tablet-layout behouden.
+   Verticale ruimte wordt gewonnen in kaartpadding en tussenruimtes; QR blijft groot. */
+@media (min-width:701px) and (orientation:portrait){
+  html,body,#app{height:100%;min-height:0;overflow:hidden}
+  .home-screen{box-sizing:border-box;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;padding:5px 12px;gap:4px}
+  .home-screen>.top{flex:0 0 34px;height:34px;min-height:34px;padding:0 2px 3px;gap:8px}
+  .home-screen>.top img{width:29px;height:29px}
+  .home-screen-content{
+    flex:1 1 0;height:auto;min-height:0;width:100%;padding:0;gap:4px;overflow:hidden;
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(145px,1.35fr) minmax(42px,.38fr) minmax(250px,2.25fr) minmax(30px,.28fr) minmax(125px,1.05fr) minmax(82px,.72fr);
+  }
+  .brand-hero{height:100%;min-height:0;padding:2px 12px 0;gap:1px;justify-content:center}
+  .brand-mark{width:clamp(72px,9vh,100px);height:clamp(72px,9vh,100px)}
+  .brand-hero h2{font-size:clamp(29px,3.8vh,42px);line-height:1;margin:3px 0 0}
+  .brand-hero p{font-size:clamp(12px,1.65vh,18px);line-height:1.08;margin:3px 0 0}
+  .brand-darts{display:flex;right:3%;top:4%;gap:3px}
+  .brand-darts span{font-size:clamp(30px,5vh,52px)}
+  .choose-heading{min-height:0;gap:8px;align-self:center}
+  .choose-heading>span{font-size:clamp(24px,3.2vh,35px)}
+  .choose-heading h2{font-size:clamp(20px,2.9vh,31px);line-height:1;margin:0}
+  .choose-heading i{height:3px;margin:4px auto 0}
+  .game-grid{height:100%;min-height:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr)!important;grid-auto-flow:row;gap:6px;align-items:stretch;overflow:hidden}
+  .game-grid>.game-card{height:100%;min-height:0;min-width:0;width:100%;padding:8px 10px;gap:4px;border-width:2px;border-radius:16px}
+  .game-grid>#league{grid-column:1/-1;grid-row:2;justify-self:center;align-self:stretch;width:min(48%,440px);height:100%;min-height:0;padding:7px 10px}
+  .game-grid .game-icon{flex:0 0 clamp(30px,4.4vh,46px);height:clamp(30px,4.4vh,46px);font-size:clamp(30px,4.4vh,46px)}
+  .game-grid .game-card>strong{font-size:clamp(18px,2.65vh,28px);line-height:1.05}
+  .game-grid .game-description{font-size:clamp(10px,1.55vh,16px);line-height:1.13;min-height:0}
+  .game-grid .pin-note{font-size:clamp(8px,1.1vh,12px);padding:2px 5px;min-height:0}
+  .game-grid .game-start{min-height:clamp(32px,4.3vh,46px);font-size:clamp(15px,2.1vh,22px);padding:4px 8px;margin-top:auto;border-radius:10px}
+  .exercise-heading{align-self:center;min-height:0;font-size:clamp(16px,2.2vh,23px);line-height:1;gap:7px;margin:0}
+  .exercise-grid{height:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:hidden}
+  .exercise-card{height:100%;min-height:0;min-width:0;padding:6px 3px;gap:3px;border-radius:12px}
+  .exercise-card>span{font-size:clamp(21px,3.2vh,33px)}
+  .exercise-card>b{font-size:clamp(11px,1.65vh,17px);line-height:1.05}
+  .exercise-card>small{font-size:clamp(8px,1.15vh,12px);line-height:1.08}
+  .exercise-card>em{font-size:clamp(9px,1.4vh,15px);padding:4px 2px;margin-top:auto}
+  .install-footer{height:100%;min-height:0;flex:initial;overflow:hidden;padding:4px 5px;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .install-phone{display:none}
+  .install-copy h3{font-size:clamp(15px,2.1vh,22px);line-height:1.08;margin:0}
+  .install-copy ol,.install-hint{display:none!important}
+  .qr{width:clamp(76px,9vh,96px);height:clamp(76px,9vh,96px);padding:3px;border-radius:7px}
+  .qr-wrap small{display:none}
+  .home-screen>.status{display:none}
+}
