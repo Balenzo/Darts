@@ -53,3 +53,19 @@ a.item.club-social-card:active{transform:scale(.985);border-color:var(--accent)}
 .club-social-mark svg .club-social-dot{fill:currentColor;stroke:none}
 .club-social-arrow{color:#8292aa;font-size:30px;font-weight:300;line-height:1}
 @media(min-width:900px){.club-social-card{min-height:104px}}
+
+
+/* Clubpagina — dezelfde kaartopbouw en vormgeving als de Pool-app */
+.club-page-header{display:flex;align-items:center;gap:11px;margin:0 0 28px;color:#f7f9fc;font-size:clamp(28px,7vw,34px);font-weight:800;letter-spacing:-.5px}
+.club-header-logo{width:30px;height:30px;object-fit:contain;flex:0 0 30px}
+.club-social-list{display:flex;flex-direction:column;gap:13px}
+a.club-pool-card{display:flex;align-items:center;gap:15px;min-height:110px;padding:19px 18px;margin:0;text-align:left;text-decoration:none;color:inherit;background:linear-gradient(145deg,rgba(15,33,54,.97),rgba(8,21,36,.97));border:1px solid #293849;border-radius:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.02),0 12px 28px rgba(0,0,0,.17);box-sizing:border-box}
+a.club-pool-card:active{border-color:var(--accent);transform:scale(.99)}
+.club-pool-icon{width:75px;flex:0 0 75px;display:flex;align-items:center;justify-content:center;color:#8fa3bd}
+.club-pool-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.club-pool-icon svg .club-pool-dot{fill:currentColor;stroke:none}
+.club-pool-info{flex:1;min-width:0}
+.club-pool-info b{display:block;color:#f7f9fc;font-size:19px;font-weight:750;line-height:1.25}
+.club-pool-info small{display:block;margin-top:5px;color:#9eafc3;font-size:14px;line-height:1.35}
+.club-pool-arrow{color:#8292aa;font-size:30px;font-weight:300;line-height:1}
+@media(min-width:900px){a.club-pool-card{min-height:104px}}
