@@ -179,3 +179,63 @@ body{background:var(--be-black);color:var(--be-white)}
 @media(max-width:360px){.game-grid{grid-template-columns:1fr;grid-template-rows:none}.game-card{min-height:145px}.install-footer{grid-template-columns:1fr}.qr-wrap{grid-row:1;justify-self:center}.install-copy{text-align:left}}
 @media(min-width:701px) and (max-height:850px){.brand-hero{min-height:100px}.brand-mark{width:60px;height:60px}.game-card{padding:6px 12px;gap:3px}.game-icon{height:34px}.install-footer{min-height:105px}.install-phone{font-size:50px}}
 @media(max-width:700px){html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}.home-screen{min-height:100svh;height:auto;max-height:none}.home-screen-content{padding-bottom:10px}}
+
+/* V7.0.8 – app-logo in de installatiepromotie */
+.install-phone{display:flex;align-items:center;justify-content:center;min-width:0}
+.install-phone img{display:block;width:clamp(58px,9vh,100px);height:clamp(58px,9vh,100px);object-fit:contain;border:2px solid var(--be-orange);border-radius:12px;background:#08090b;box-shadow:0 0 0 3px #f5821220}
+@media(max-width:700px){.install-footer{grid-template-columns:clamp(52px,15vw,76px) minmax(0,1fr) auto}.install-phone{display:flex}.install-phone img{width:clamp(48px,13vw,68px);height:clamp(48px,13vw,68px)}}
+@media(max-width:360px){.install-footer{grid-template-columns:1fr}.install-phone{grid-row:1;justify-self:center}.install-phone img{width:64px;height:64px}}
+
+/* V7.0.10 – het speltype-raster blijft altijd 2 x 2, ook op smalle schermen */
+.home-screen .game-grid,
+.game-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch;
+  min-width:0;
+}
+.home-screen .game-card,
+.game-card{
+  min-width:0;
+  min-height:0;
+  width:100%;
+  padding:clamp(5px,1.35vw,17px);
+  gap:clamp(2px,.65vw,8px);
+}
+@media(max-width:700px){
+  .home-screen .game-grid,.game-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    grid-template-rows:repeat(2,minmax(112px,auto)) !important;
+    gap:clamp(6px,1.8vw,10px);
+  }
+  .home-screen .game-card,.game-card{padding:clamp(5px,1.5vw,10px);gap:clamp(2px,.7vw,5px);border-width:1.5px;border-radius:clamp(9px,2.5vw,15px)}
+  .home-screen .game-icon,.game-icon{height:clamp(25px,8vw,42px);font-size:clamp(25px,8vw,42px)}
+  .home-screen .people-icon,.people-icon{font-size:clamp(27px,8.5vw,44px)}
+  .home-screen .trophy-icon,.trophy-icon{font-size:clamp(29px,9vw,46px)}
+  .home-screen .game-card>strong,.game-card>strong{font-size:clamp(13px,3.9vw,22px);line-height:1.05}
+  .home-screen .game-description,.game-description{font-size:clamp(8px,2.45vw,13px);line-height:1.2}
+  .home-screen .game-start,.game-start{min-height:clamp(27px,7.8vw,38px);font-size:clamp(11px,3.2vw,16px);border-radius:8px;margin-top:2px}
+}
+@media(max-width:360px){
+  .home-screen .game-grid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;grid-template-rows:repeat(2,minmax(105px,auto)) !important}
+  .home-screen .game-card,.game-card{min-height:0;padding:5px 4px;gap:2px}
+  .home-screen .game-card>strong,.game-card>strong{font-size:clamp(12px,4vw,15px)}
+  .home-screen .game-description,.game-description{font-size:clamp(8px,2.7vw,10px)}
+  .home-screen .game-start,.game-start{min-height:27px;font-size:12px}
+}
+
+/* V7.0.11 – challenge en individuele trainingskaarten */
+.home-screen-content{grid-template-rows:auto auto auto auto auto;gap:clamp(7px,1.1vh,13px)}
+.pin-note{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:3px 8px;border:1px solid #f58212;border-radius:20px;color:#ffe0a6;font-size:clamp(8px,1.15vh,12px);line-height:1.15;white-space:normal}
+.challenge-icon{color:#ff9416;text-shadow:0 1px 0 #fff;font-size:clamp(34px,6.2vh,62px)}
+.exercise-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;color:#fff;text-align:center;font-size:clamp(16px,2.7vh,28px);font-weight:900}
+.exercise-heading:before,.exercise-heading:after{content:"";height:3px;flex:1;max-width:160px;background:linear-gradient(90deg,transparent,#f58212)}
+.exercise-heading:after{transform:scaleX(-1)}
+.exercise-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,12px)}
+.exercise-card{min-width:0;min-height:clamp(90px,15vh,150px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.5vh,6px);padding:clamp(5px,.9vw,12px);border:1.5px solid #f58212;border-radius:clamp(10px,1.6vh,18px);background:radial-gradient(ellipse at 50% 0%,#242629,#111214 70%);color:#fff;text-align:center}
+.exercise-card>span{font-size:clamp(22px,4vh,40px);color:#ff9416;line-height:1}
+.exercise-card>b{font-size:clamp(12px,1.9vh,20px)}
+.exercise-card>small{font-size:clamp(8px,1.2vh,12px);line-height:1.2;color:#eee}
+.exercise-card>em{width:100%;margin-top:3px;padding:5px 2px;border-radius:7px;background:linear-gradient(180deg,#ff9416,#f07800);font-size:clamp(10px,1.5vh,15px);font-style:normal;font-weight:800}
+@media(max-width:700px){.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.exercise-card{min-height:95px;padding:4px 2px}.exercise-card>b{font-size:clamp(10px,2.8vw,14px)}.exercise-card>small{font-size:clamp(7px,1.9vw,10px)}.exercise-card>em{font-size:clamp(8px,2.2vw,11px);padding:4px 1px}.pin-note{font-size:clamp(7px,1.8vw,10px);padding:2px 4px}}

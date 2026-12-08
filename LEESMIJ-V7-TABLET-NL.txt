@@ -100,3 +100,16 @@ V7.0.7 – RESPONSIEF STARTSCHERM VOLGENS GOEDGEKEURDE MOCK-UP
 - Op kleine schermen kan de startpagina verticaal scrollen; op tablets past de layout zich aan de beschikbare hoogte aan.
 - Bestaande spelacties, competitie-selectie, actieve wedstrijd hervatten en tabletregistratie blijven via de bestaande functies lopen.
 - Serviceworker-cacheversie verhoogd naar v7.0.7.
+
+V7.0.8: het Bal Enzo Darts-appicoon (icon-512.png) staat nu links in de installatiebalk. Tabletregistratie en wedstrijdlogica zijn niet aangepast. Serviceworker-cache vernieuwd.
+
+
+V7.0.9 - Wedstrijd stoppen
+- Via Wedstrijdopties kan iedereen een wedstrijd stoppen.
+- Vrij spelen en training (competition=practice): geen reden vereist; status wordt geannuleerd en statistieken/uitslag worden niet verwerkt.
+- League, Ladder en Challenge: reden verplicht; wedstrijd wordt teruggezet naar gepland of uitgesteld en kan later opnieuw gespeeld worden.
+- Hiervoor moet eerst het meegeleverde SQL-bestand worden uitgevoerd in Supabase.
+
+
+V7.0.10 – RESPONSIEF SPELTYPEMENU
+Het speltype-menu blijft op alle schermbreedtes in een raster van 2 kolommen x 2 rijen. Op smallere schermen worden kaarten, pictogrammen, teksten en startknoppen proportioneel kleiner. Ook onder 360 px blijft de 2x2-indeling behouden. De service-worker-cache is vernieuwd.

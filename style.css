@@ -9,3 +9,5 @@
 .admin-link{display:block;text-decoration:none;margin:12px 0;color:var(--accent)}
 
 .admin-link{display:flex;align-items:center;justify-content:center;min-height:54px;padding:14px;background:#efa05c;color:#101820;border-radius:10px;font-size:16px;font-weight:700;text-decoration:none;margin:18px 0 12px;width:100%;box-sizing:border-box}
+
+.player-statistics{margin:22px 0}.player-statistics h2{color:var(--accent);font-size:17px}.player-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player-stat-grid>div{background:var(--panel);border:1px solid #293849;border-radius:10px;padding:12px;text-align:center;min-width:0}.player-stat-grid b{display:block;color:var(--accent);font-size:clamp(18px,5vw,25px);overflow-wrap:anywhere}.player-stat-grid small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
