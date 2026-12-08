@@ -36,3 +36,20 @@
 @media(max-width:520px){.challenge-item{align-items:flex-start;flex-direction:column}.challenge-actions{width:100%}.challenge-actions button{flex:1}.challenge-form-grid{grid-template-columns:1fr 1fr}}
 .season-picker{display:grid;gap:7px;margin:10px 0 16px;color:#ddd}.season-picker select{min-height:44px;background:#202326;color:#fff;border:1px solid #a95813;border-radius:8px;padding:8px}.my-ranking-row{background:#33200f!important;outline:1px solid #f58212}.league-division{margin:18px 0}.league-division h2,.competition-fixtures h2{color:#ffb347}.competition-fixtures{margin-top:24px}.competition-data .detail-table{min-width:520px}
 .exercise-stat-button{width:100%;text-align:left;color:#fff;cursor:pointer}.exercise-stat-button h3{margin:0 0 10px}.exercise-stat-button>small{display:block;color:#ffb347;margin-top:8px;font-weight:700}
+
+
+/* Clubpagina: kaarten in dezelfde stijl als de Pool-app */
+.club-intro{margin:0 0 16px;padding:20px 18px;background:linear-gradient(145deg,rgba(15,33,54,.97),rgba(8,21,36,.97));border:1px solid #293849;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 12px 28px rgba(0,0,0,.17);line-height:1.55}
+.club-intro-title{font-size:clamp(18px,4.6vw,22px);font-weight:500;letter-spacing:-.3px}
+.club-intro p{margin:5px 0 0;font-size:clamp(15px,3.8vw,18px);line-height:1.55;color:var(--muted)}
+a.item.club-social-card{display:flex;align-items:center;gap:15px;width:100%;min-height:112px;padding:20px 18px;margin:0 0 13px;text-align:left;text-decoration:none;background:linear-gradient(100deg,rgba(15,32,52,.98),rgba(9,22,37,.96));border:1px solid #293849;border-radius:18px;box-shadow:0 14px 32px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.02);transition:transform .15s ease,border-color .15s ease}
+a.item.club-social-card:active{transform:scale(.985);border-color:var(--accent)}
+.club-social-card>span:nth-child(2){flex:1;min-width:0}
+.club-social-card b{display:block;font-size:19px;font-weight:750;color:#fff}
+.club-social-card small{display:block;margin-top:5px;color:var(--muted);font-size:14px;line-height:1.35}
+.club-social-mark{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;color:#8fa3bd}
+.club-social-mark svg{width:39px;height:39px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.club-social-mark svg path:not(:only-child){fill:none}
+.club-social-mark svg .club-social-dot{fill:currentColor;stroke:none}
+.club-social-arrow{color:#8292aa;font-size:30px;font-weight:300;line-height:1}
+@media(min-width:900px){.club-social-card{min-height:104px}}
