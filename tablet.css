@@ -625,7 +625,9 @@ body{background:var(--be-black);color:var(--be-white)}
   .game-grid .game-icon{flex:0 0 clamp(28px,4.1vh,44px);height:clamp(28px,4.1vh,44px);font-size:clamp(28px,4.1vh,44px)}
   .game-grid .game-card>strong{font-size:clamp(17px,2.5vh,27px);line-height:1.05}
   .game-grid .game-description{font-size:clamp(10px,1.5vh,16px);line-height:1.13;min-height:0}
-  .game-grid .pin-note{font-size:clamp(8px,1.1vh,12px);padding:2px 5px;min-height:0}
+  .game-grid .pin-note{
+  display:none!important;
+}
   .game-grid .game-start{min-height:clamp(31px,4.2vh,45px);font-size:clamp(15px,2.05vh,22px);padding:4px 8px;margin-top:auto;border-radius:10px}
 
   /* Training: meer ruimte voor de omschrijving en minder lege kaartvlakken */
