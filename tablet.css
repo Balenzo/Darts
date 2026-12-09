@@ -584,81 +584,50 @@ body{background:var(--be-black);color:var(--be-white)}
   .qr-wrap small{display:none}
   .home-screen>.status{display:none}
 }
-/* V7.3.16 – originele branding behouden, trainingen en installatie duidelijker.
-   Afgestemd op de staande Samsung Galaxy Tab A8; alles blijft op één scherm. */
+
+
+/* V7.3.16 – originele hero/branding uit de grote tablet-layout behouden.
+   Verticale ruimte wordt gewonnen in kaartpadding en tussenruimtes; QR blijft groot. */
 @media (min-width:701px) and (orientation:portrait){
   html,body,#app{height:100%;min-height:0;overflow:hidden}
-  .home-screen{
-    box-sizing:border-box;width:100%;height:100dvh;min-height:0;max-height:100dvh;
-    overflow:hidden;padding:5px 12px;gap:4px;display:flex;flex-direction:column;
-  }
+  .home-screen{box-sizing:border-box;height:100dvh;min-height:0;max-height:100dvh;overflow:hidden;padding:5px 12px;gap:4px}
   .home-screen>.top{flex:0 0 34px;height:34px;min-height:34px;padding:0 2px 3px;gap:8px}
   .home-screen>.top img{width:29px;height:29px}
   .home-screen-content{
     flex:1 1 0;height:auto;min-height:0;width:100%;padding:0;gap:4px;overflow:hidden;
     display:grid;grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(132px,1.18fr) minmax(38px,.34fr) minmax(235px,2.1fr) minmax(28px,.26fr) minmax(145px,1.25fr) minmax(112px,.92fr);
+    grid-template-rows:minmax(145px,1.35fr) minmax(42px,.38fr) minmax(250px,2.25fr) minmax(30px,.28fr) minmax(125px,1.05fr) minmax(82px,.72fr);
   }
-
-  /* Logo en hero blijven herkenbaar groot */
   .brand-hero{height:100%;min-height:0;padding:2px 12px 0;gap:1px;justify-content:center}
-  .brand-mark{width:clamp(68px,8.5vh,96px);height:clamp(68px,8.5vh,96px)}
-  .brand-hero h2{font-size:clamp(28px,3.7vh,41px);line-height:1;margin:3px 0 0}
-  .brand-hero p{font-size:clamp(12px,1.6vh,17px);line-height:1.08;margin:3px 0 0}
+  .brand-mark{width:clamp(72px,9vh,100px);height:clamp(72px,9vh,100px)}
+  .brand-hero h2{font-size:clamp(29px,3.8vh,42px);line-height:1;margin:3px 0 0}
+  .brand-hero p{font-size:clamp(12px,1.65vh,18px);line-height:1.08;margin:3px 0 0}
   .brand-darts{display:flex;right:3%;top:4%;gap:3px}
-  .brand-darts span{font-size:clamp(29px,4.8vh,51px)}
-
+  .brand-darts span{font-size:clamp(30px,5vh,52px)}
   .choose-heading{min-height:0;gap:8px;align-self:center}
-  .choose-heading>span{font-size:clamp(23px,3.1vh,34px)}
-  .choose-heading h2{font-size:clamp(19px,2.75vh,30px);line-height:1;margin:0}
+  .choose-heading>span{font-size:clamp(24px,3.2vh,35px)}
+  .choose-heading h2{font-size:clamp(20px,2.9vh,31px);line-height:1;margin:0}
   .choose-heading i{height:3px;margin:4px auto 0}
-
-  /* Vrij spelen, challenge en League */
-  .game-grid{
-    height:100%;min-height:0;display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr)!important;
-    grid-auto-flow:row;gap:6px;align-items:stretch;overflow:hidden;
-  }
-  .game-grid>.game-card{height:100%;min-height:0;min-width:0;width:100%;padding:7px 9px;gap:3px;border-width:2px;border-radius:15px}
-  .game-grid>#league{grid-column:1/-1;grid-row:2;justify-self:center;align-self:stretch;width:min(48%,440px);height:100%;min-height:0;padding:6px 9px}
-  .game-grid .game-icon{flex:0 0 clamp(28px,4.1vh,44px);height:clamp(28px,4.1vh,44px);font-size:clamp(28px,4.1vh,44px)}
-  .game-grid .game-card>strong{font-size:clamp(17px,2.5vh,27px);line-height:1.05}
-  .game-grid .game-description{font-size:clamp(10px,1.5vh,16px);line-height:1.13;min-height:0}
-  .game-grid .pin-note{
-  display:none!important;
-}
-  .game-grid .game-start{min-height:clamp(31px,4.2vh,45px);font-size:clamp(15px,2.05vh,22px);padding:4px 8px;margin-top:auto;border-radius:10px}
-
-  /* Training: meer ruimte voor de omschrijving en minder lege kaartvlakken */
-  .exercise-heading{align-self:center;min-height:0;font-size:clamp(16px,2.2vh,24px);line-height:1;gap:7px;margin:0}
-  .exercise-grid{height:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:hidden}
-  .exercise-card{
-    height:100%;min-height:0;min-width:0;padding:9px 6px;gap:6px;border-radius:12px;
-    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
-  }
-  .exercise-card>span{font-size:clamp(24px,3.4vh,36px);line-height:1}
-  .exercise-card>b{font-size:clamp(12px,1.75vh,18px);line-height:1.12}
-  .exercise-card>small{font-size:clamp(10px,1.4vh,15px);line-height:1.2;max-width:100%;white-space:normal}
-  .exercise-card>em{font-size:clamp(10px,1.45vh,15px);padding:5px 3px;margin-top:auto}
-
-  /* Installatie-uitleg en QR prominent en volledig zichtbaar */
-  .install-footer{
-    height:100%;min-height:0;flex:initial;overflow:hidden;padding:7px 9px;gap:10px;
-    grid-template-columns:minmax(0,1fr) auto;align-items:center;
-  }
+  .game-grid{height:100%;min-height:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr)!important;grid-auto-flow:row;gap:6px;align-items:stretch;overflow:hidden}
+  .game-grid>.game-card{height:100%;min-height:0;min-width:0;width:100%;padding:8px 10px;gap:4px;border-width:2px;border-radius:16px}
+  .game-grid>#league{grid-column:1/-1;grid-row:2;justify-self:center;align-self:stretch;width:min(48%,440px);height:100%;min-height:0;padding:7px 10px}
+  .game-grid .game-icon{flex:0 0 clamp(30px,4.4vh,46px);height:clamp(30px,4.4vh,46px);font-size:clamp(30px,4.4vh,46px)}
+  .game-grid .game-card>strong{font-size:clamp(18px,2.65vh,28px);line-height:1.05}
+  .game-grid .game-description{font-size:clamp(10px,1.55vh,16px);line-height:1.13;min-height:0}
+  .game-grid .pin-note{font-size:clamp(8px,1.1vh,12px);padding:2px 5px;min-height:0}
+  .game-grid .game-start{min-height:clamp(32px,4.3vh,46px);font-size:clamp(15px,2.1vh,22px);padding:4px 8px;margin-top:auto;border-radius:10px}
+  .exercise-heading{align-self:center;min-height:0;font-size:clamp(16px,2.2vh,23px);line-height:1;gap:7px;margin:0}
+  .exercise-grid{height:100%;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:hidden}
+  .exercise-card{height:100%;min-height:0;min-width:0;padding:6px 3px;gap:3px;border-radius:12px}
+  .exercise-card>span{font-size:clamp(21px,3.2vh,33px)}
+  .exercise-card>b{font-size:clamp(11px,1.65vh,17px);line-height:1.05}
+  .exercise-card>small{font-size:clamp(8px,1.15vh,12px);line-height:1.08}
+  .exercise-card>em{font-size:clamp(9px,1.4vh,15px);padding:4px 2px;margin-top:auto}
+  .install-footer{height:100%;min-height:0;flex:initial;overflow:hidden;padding:4px 5px;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
   .install-phone{display:none}
-  .install-copy{min-width:0}
-  .install-copy h3{font-size:clamp(17px,2.25vh,24px);line-height:1.1;margin:0 0 5px}
-  .install-copy ol{
-    display:block!important;font-size:clamp(10px,1.35vh,14px);line-height:1.22;
-    margin:3px 0 0;padding-left:19px;
-  }
-  .install-copy li{margin:1px 0;padding-left:1px}
-  .install-hint{display:block!important;font-size:clamp(9px,1.15vh,12px);line-height:1.15;margin:4px 0 0}
-  .qr-wrap{gap:3px}
-  .qr{width:clamp(96px,10vh,122px);height:clamp(96px,10vh,122px);padding:4px;border-radius:8px}
-  .qr-wrap small{display:block;font-size:clamp(8px,1vh,11px);max-width:120px;line-height:1.1;text-align:center}
+  .install-copy h3{font-size:clamp(15px,2.1vh,22px);line-height:1.08;margin:0}
+  .install-copy ol,.install-hint{display:none!important}
+  .qr{width:clamp(76px,9vh,96px);height:clamp(76px,9vh,96px);padding:3px;border-radius:7px}
+  .qr-wrap small{display:none}
   .home-screen>.status{display:none}
 }
-
