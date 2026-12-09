@@ -34,7 +34,7 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
   <div class="choose-heading"><span aria-hidden="true">◎</span><div><h2>Kies je speltype</h2><i></i></div></div>
   <section class="game-grid" aria-label="Kies je speltype">
     <button class="game-card" id="free"><span class="game-icon people-icon" aria-hidden="true">♙<b>♟</b></span><strong>Vrij spelen</strong><span class="game-description">Speel een losse wedstrijd<br>tegen elkaar.</span><span class="game-start">Starten <b>›</b></span></button>
-    <button class="game-card" id="challenge"><span class="game-icon challenge-icon" aria-hidden="true">⚔</span><strong>Challenge match</strong><span class="game-description">Daag een clubspeler uit en<br>hou je statistieken bij.</span><span class="pin-note">🔒 Login met je persoonlijke PIN-code</span><span class="game-start">Starten <b>›</b></span></button>
+    <button class="game-card" id="challenge"><span class="game-icon challenge-icon" aria-hidden="true">⚔</span><strong>Challenge match</strong><span class="game-description">Daag een clubspeler uit en<br>hou je statistieken bij.</span><span class="game-start">Starten <b>›</b></span></button>
     <button class="game-card" id="league"><span class="game-icon trophy-icon" aria-hidden="true">♜<b>★</b></span><strong>League</strong><span class="game-description">Speel je wedstrijd binnen<br>de Bal Enzo League.</span><span class="game-start">Starten <b>›</b></span></button>
   </section>
   <h2 class="exercise-heading">Trainingsoefeningen</h2>
