@@ -180,3 +180,17 @@ a.club-pool-card:active{border-color:var(--accent);transform:scale(.99)}
 .board-league-book-section select{width:100%;min-height:44px;padding:9px;background:#102033;color:#fff;border:1px solid #a95813;border-radius:8px}
 .board-book-form .board-booking-stack>[data-book-back]{justify-self:start;margin:0}
 @media(max-width:520px){.board-book-step-actions button{flex:1}.board-book-kind-option,.board-league-match-option{padding:10px}}
+
+/* V7.10.9 – League-uitleg en publieke inschrijvingslijst */
+.league-intro,.league-season-card{background:#121d29;border:1px solid #8b511f;border-radius:16px;padding:18px;margin:14px 0;color:#d7e0ea}
+.league-intro h2,.league-season-card h2{color:#ffb347;margin:0 0 12px}
+.league-intro p{line-height:1.55;color:#d5deea;margin:0 0 12px}
+.league-intro strong{color:#fff}
+.league-intro button{width:100%;margin-top:8px;white-space:normal}
+.league-season-status{color:#efa05c;margin:0 0 12px}
+.league-roster-count{padding:12px;background:#0b1723;border:1px solid #34465a;border-radius:10px;margin:10px 0;color:#d5deea}
+.league-roster-count b{font-size:24px;color:#ffb347;margin-right:5px}
+.league-player-list{columns:2;column-gap:28px;padding-left:25px;line-height:1.8}
+.league-player-list li{break-inside:avoid;padding-right:6px}
+.league-joined{color:#8fdaa7;font-weight:700}
+@media(max-width:520px){.league-intro,.league-season-card{padding:15px}.league-player-list{columns:1}}

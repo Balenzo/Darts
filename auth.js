@@ -93,9 +93,56 @@ async function renderChallengeHub(){
 }
 
 
+
+async function renderLeagueOverview(section){
+ const intro=`<section class="league-intro">
+  <h2>Bal Enzo League</h2>
+  <p>De Bal Enzo League vervangt de huidige Dartsladder en wordt onze nieuwe interne clubcompetitie. De spelers worden verdeeld over verschillende reeksen. Binnen je reeks speelt iedereen tegen alle andere spelers. Na iedere wedstrijd wordt het klassement bijgewerkt. Aan het einde van elke ronde promoveren de twee best geplaatste spelers naar een hogere reeks en degraderen de twee laatst geplaatste spelers naar een lagere reeks.</p>
+  <p>Bij je eerste wedstrijd betaal je het inschrijvingsgeld van € 10 per speler. De voorziene prijzengelden worden na iedere ronde uitbetaald. Tijdens een lopende ronde kun je niet meer rechtstreeks inschrijven. Je kunt je wel op de wachtlijst laten plaatsen voor de volgende ronde.</p>
+  <p>Je spreekt zelf met je tegenstanders af wanneer jullie spelen en plant de wedstrijden in via de kalender in de app.</p>
+  <p><strong>Inschrijven kan gewoon met je app-account.</strong> Een apart clubspelersprofiel is niet nodig. Een ADO-koppeling is optioneel. Voor de wedstrijdtablet stel je na je inschrijving een persoonlijke PIN van vier cijfers in.</p>
+  <p><strong>Belangrijk:</strong> schrijf je je in voor de Bal Enzo League, dan engageer je je om alle wedstrijden van die ronde te spelen. Zo blijft de competitie eerlijk en kan elke ronde vlot verlopen.</p>
+  <button class="auth-primary" id="league-show-roster">Ik heb de uitleg gelezen – bekijk de inschrijvingen</button>
+ </section>`;
+ section.innerHTML=`<button class="back" data-go="competities">‹ Competities</button><h1>Bal Enzo League</h1>${intro}<div id="league-roster" class="notice" hidden></div>`;
+ const introBox=section.querySelector('.league-intro'), roster=section.querySelector('#league-roster');
+ section.querySelector('#league-show-roster').onclick=async()=>{
+  introBox.hidden=true;roster.hidden=false;roster.className='notice';roster.textContent='Inschrijvingen laden…';
+  try{
+   const r=await sb.rpc('app_get_league_signup_overview');if(r.error)throw r.error;
+   const seasons=r.data?.seasons||[];
+   if(!seasons.length){roster.innerHTML='<p>Er is momenteel geen League-seizoen waarvoor inschrijvingen of deelnemers beschikbaar zijn.</p>';return;}
+   roster.className='league-roster';
+   roster.innerHTML=seasons.map(season=>{
+    const people=season.players||[];const status=season.status==='draft'?'Inschrijvingen open':season.status==='active'?'Lopende ronde':'';
+    const pinHtml=season.enrolled?`<div class="league-pin-panel"><b>Tablet-PIN</b><p>${r.data?.has_pin?'Je persoonlijke tablet-PIN is ingesteld. Je kunt die hier wijzigen.':'Stel hier je persoonlijke PIN van vier cijfers in. Je hebt die nodig om League-wedstrijden op de tablet te bevestigen.'}</p><form data-league-pin="${esc(season.id)}"><label>Nieuwe PIN<input name="pin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="4 cijfers"></label><label>PIN herhalen<input name="pin2" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="Herhaal PIN"></label><button class="auth-secondary">PIN opslaan</button><p class="auth-message" role="status"></p></form></div>`:'';
+    return `<section class="league-season-card"><h2>${esc(season.name||'Bal Enzo League')}</h2><p class="league-season-status">${esc(status)}${season.start_date?' · Start '+new Date(season.start_date+'T12:00:00').toLocaleDateString('nl-BE'):''}</p><div class="league-roster-count"><b>${people.length}</b> ${people.length===1?'speler ingeschreven':'spelers ingeschreven'}${season.status==='draft'?' / 32':''}</div>
+    ${people.length?`<ol class="league-player-list">${people.map(p=>`<li>${esc(p.player_name)}</li>`).join('')}</ol>`:'<p class="notice">Er zijn nog geen spelers ingeschreven.</p>'}
+    ${season.enrolled?'<p class="league-joined">Je bent ingeschreven voor deze League.</p>':season.can_join?`<button class="auth-primary" data-league-join="${esc(season.id)}">Inschrijven voor de Bal Enzo League</button>`:season.status==='active'?'<p class="notice">De ronde is gestart. Rechtstreeks inschrijven is niet meer mogelijk. Je kunt je aanmelden voor de wachtlijst voor de volgende ronde via de beheerder.</p>':!season.linked?'<p class="notice">Log in met je app-account om je in te schrijven.</p>':'<p class="notice">Inschrijven is momenteel niet mogelijk.</p>'}
+    ${pinHtml}</section>`;
+   }).join('');
+   roster.querySelectorAll('[data-league-join]').forEach(button=>button.onclick=async()=>{
+    button.disabled=true;button.textContent='Inschrijving verwerken…';
+    try{const joined=await sb.rpc('app_set_my_season_signup',{p_season_id:button.dataset.leagueJoin,p_join:true});if(joined.error)throw joined.error;await loadRosterAgain();}
+    catch(e){const p=document.createElement('p');p.className='auth-message';p.textContent=e.message;button.after(p);button.disabled=false;button.textContent='Inschrijven voor de Bal Enzo League';}
+   });
+   roster.querySelectorAll('[data-league-pin]').forEach(form=>form.onsubmit=async e=>{
+    e.preventDefault();const pin=form.elements.pin.value,pin2=form.elements.pin2.value,msg=form.querySelector('.auth-message'),button=form.querySelector('button');
+    if(!/^\d{4}$/.test(pin)){msg.textContent='Gebruik exact vier cijfers.';return;}if(pin!==pin2){msg.textContent='De pincodes komen niet overeen.';return;}
+    button.disabled=true;msg.textContent='PIN opslaan…';
+    try{const saved=await sb.rpc('app_set_my_league_pin',{p_pin:pin});if(saved.error)throw saved.error;form.reset();msg.textContent='Je League-tablet-PIN is opgeslagen.';}
+    catch(err){msg.textContent=err.message||String(err);}
+    finally{button.disabled=false;}
+   });
+  }catch(e){roster.className='notice';roster.textContent='De League-inschrijvingen konden niet geladen worden: '+e.message;}
+ };
+ async function loadRosterAgain(){section.querySelector('#league-show-roster').click();}
+}
+
 async function renderInternalCompetition(kind){
  const section=main.querySelector('.content');if(!section||!sb)return;
  const title=kind==='ladder'?'Dartsladder':'Bal Enzo League';
+ if(kind==='league'){await renderLeagueOverview(section);return;}
  section.innerHTML=`<button class="back" data-go="competities">‹ Competities</button><h1>${title}</h1><div id="internal-competition" class="notice">Competitiegegevens laden…</div>`;
  const box=section.querySelector('#internal-competition');
  try{

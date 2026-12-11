@@ -27,3 +27,5 @@
 .league-payment-controls input{display:block;width:100%;margin:5px 0 0;padding:9px;background:#142333;border:1px solid #405267;border-radius:8px;color:#fff;font:inherit}
 .league-payment-controls input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#efa15c}
 @media(max-width:620px){.league-payment-controls{grid-template-columns:1fr 1fr}.league-payment-controls label:last-child{grid-column:1/-1}}
+
+.league-admin-player{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .8rem;align-items:center;padding:.75rem 0;border-bottom:1px solid #263746}.league-admin-player strong{grid-column:1}.league-admin-player small{grid-column:1;color:#9eabb8}.league-admin-player button{grid-column:2;grid-row:1/3;white-space:nowrap;background:#8b352f;color:#fff;border:0;border-radius:9px;padding:.65rem .8rem;cursor:pointer}@media(max-width:520px){.league-admin-player{grid-template-columns:1fr}.league-admin-player button{grid-column:1;grid-row:auto;justify-self:start}}
