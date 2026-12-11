@@ -1,3 +1,22 @@
+# Bal Enzo Darts V7.10.2
+
+Gebaseerd op V7.9.2. Bewaar de oorspronkelijke V7.9.2-ZIP als aparte fallback.
+
+## V7.9 – kalender, privéberichten en onboarding
+
+1. Maak eerst een back-up van de huidige bestanden en database.
+2. Voer `supabase/sql/v7.9-kalender-berichten-onboarding.sql` uit in de Supabase SQL Editor.
+3. Upload daarna de volledige frontend uit deze release.
+4. De V7.9.2-release gebruikte een eigen service-worker-cache. Bij de update naar V7.10.2 wordt die vervangen door de V7.10.2-cache; vernieuw de PWA na publicatie.
+5. Controleer de bordkalender met twee testaccounts en twee dartborden. Test ook twee gelijktijdige boekingspogingen.
+6. Test privéberichten met twee spelers en controleer dat een derde speler de gesprekken niet kan lezen.
+7. Test de onboarding met een nieuw account en open de uitleg opnieuw via Profiel.
+8. Controleer de ADO-speeldatums. Bij betrouwbare datums worden ze bij het openen door een beheerder in de blokkeertabel gesynchroniseerd. Datums die ontbreken, kunnen handmatig via de kalender worden toegevoegd.
+
+**Belangrijk:** de SQL-migratie moet eerst op Supabase worden uitgevoerd. De codebestanden alleen activeren de databasefuncties niet. Test alle onderdelen eerst in een veilige omgeving voordat je deze release als productieversie gebruikt.
+
+---
+
 # Bal Enzo Darts V7.6
 
 ## Updaten vanaf V7.5
@@ -92,3 +111,18 @@ Supabase-documentatie over de [planning van Edge Functions](https://supabase.com
 - Controleer na installatie op de echte database een officiële ladder- en leaguewedstrijd en een challenge van aanvaarding tot uitslag. Bevestig op beide iPads met de juiste spelers-PIN, controleer live scores op een smartphone en kijk of ladderpositie, leaguepunten en historiek na de uitslag correct wijzigen.
 - Probeer op beide iPads de verkeerde PIN, de PIN-blokkering, pauze, herstel na wifi-uitval en een volledige herstart. Test gastmodus, training met statistieken en de beheerdersuitgang met Begeleide toegang.
 - Test pushbezorging op een echte iPhone en Android. Open ook opnieuw de ADO-standen, persoonlijke uitslagen en wedstrijdinfo van Bull-Enzo en Barbruurs met de live worker. De productieomgeving, de fysieke iPads en de pushbezorging zijn vanuit de ontwikkelomgeving niet geverifieerd.
+
+
+---
+
+# Update naar V7.10.2
+
+1. Maak voor de zekerheid een kopie van je huidige appmap. V7.9.2 blijft daarnaast als aparte ZIP-fallback bestaan.
+2. Open **Supabase → SQL Editor** en voer het volledige bestand `supabase/sql/v7.10-kalender-reservaties-league-betalingen.sql` uit. Deze stap is vereist vóór de nieuwe kalender en de betaalmodule worden gebruikt.
+3. Controleer in Supabase of de migratie zonder foutmelding is afgerond. De migratie maakt de betaalregels voor bestaande League-inschrijvingen aan als 'nog te betalen'; bestaande betalingen worden niet overschreven.
+4. Publiceer daarna de volledige inhoud van de V7.10.2-ZIP naar je bestaande GitHub Pages-repository. Gebruik geen losse bestanden uit verschillende versies door elkaar.
+5. Open de app opnieuw en herlaad de PWA. De service-worker-cache is verhoogd naar V7.10.2, zodat de nieuwe frontendbestanden worden opgehaald.
+6. Test een League-voorstel met twee accounts: de eerste speler stelt bord/datum/uur voor; de tegenstander keurt goed; pas daarna moet de reservatie definitief in de kalender verschijnen. Test ook weigeren, intrekken, een Challenge en een dubbele boeking.
+7. Open het beheerderspaneel en controleer **League-betalingen**. Selecteer seizoen, reeks en betaalstatus; registreer een betaaldatum per speler.
+
+**Belangrijk:** de V7.10.2-zip is een frontend-update plus een aparte SQL-migratie. De SQL moet eerst handmatig in Supabase worden uitgevoerd; het ZIP-bestand voert geen databasewijzigingen automatisch uit.

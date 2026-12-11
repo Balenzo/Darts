@@ -1,0 +1,23 @@
+BAL ENZO DARTS – V7.7 SCOREBORDGEMIDDELDES
+
+Deze update gebruikt de huidige online ZIP als basis.
+
+Wat is aangepast:
+- SQL-migratie toegevoegd: supabase/sql/v7.7-scorebord-gemiddeldes.sql
+- De bestaande functie get_board_match_state geeft nu vier waarden terug:
+  player1_average / player2_average = wedstrijdgemiddelde (WG)
+  player1_leg_average / player2_leg_average = gemiddelde van de huidige leg (LG)
+- tablet.html, tablet.css en tablet.js zijn NIET gewijzigd. De bestaande opmaak en bediening blijven dus behouden.
+
+BELANGRIJK – DATABASESTAP
+1. Open Supabase Dashboard > SQL Editor.
+2. Open het bestand supabase/sql/v7.7-scorebord-gemiddeldes.sql uit deze ZIP.
+3. Kopieer de volledige inhoud naar SQL Editor.
+4. Klik Run.
+5. Herlaad de tabletpagina. Tijdens een wedstrijd verschijnen WG en LG op de bestaande plaatsen.
+
+WG is berekend over alle geldige dartsbeurten in de volledige wedstrijd.
+LG is berekend over alle geldige dartsbeurten in de huidige leg.
+Als een speler nog geen darts heeft gegooid, blijft het gemiddelde '-'.
+
+Deze tussenupdate bevat nog NIET de nieuwe bordkalender, privéberichten, onboarding of PIN-instellingen. Die vereisen aanvullende databasefuncties en UI-integratie; die worden niet als werkend voorgesteld in deze ZIP.

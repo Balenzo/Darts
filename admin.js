@@ -16,15 +16,71 @@ const playerRows=async()=> (await rpc('admin_get_club_players')).players;
 const playerOpts=rows=>rows.map(p=>[p.player_id,p.display_name]);
 const select=(key,label,opts,value='')=>[key,label,'select',value||opts[0]?.[0]||'',opts];
 async function action(name,args,warning){if(warning&&!confirm(warning))return;await rpc(name,args);await open(current);}
-const modules=[['players','Clubspelers','Toevoegen, wijzigen en importeren'],['accounts','Accounts','Accountkoppelingen'],['pins','PIN-beheer','Spelers en beheerders'],['ladder','Dartsladder','Ranking en speelrondes'],['league','League','Divisies en seizoenen'],['challenges','Challenges','Uitdagingen bekijken'],['matches','Wedstrijden','Planning en correcties'],['disputes','Betwistingen','Geschillen en forfaits'],['tablets','Tablets','Dartborden en activatiecodes'],['settings','Instellingen','Competitieregels'],['history','Historiek','Afgesloten seizoenen'],['stats','Statistieken','Spelersprestaties'],['audit','Auditlog','Administratieve wijzigingen']];
+const modules=[['players','Clubspelers','Toevoegen, wijzigen en importeren'],['accounts','Accounts','Accountkoppelingen'],['pins','PIN-beheer','Spelers en beheerders'],['ladder','Dartsladder','Ranking en speelrondes'],['league','League','Divisies en seizoenen'],['payments','League-betalingen','€10 per speler · betaaldatum en filters'],['challenges','Challenges','Uitdagingen bekijken'],['matches','Wedstrijden','Planning en correcties'],['disputes','Betwistingen','Geschillen en forfaits'],['tablets','Tablets','Dartborden en activatiecodes'],['settings','Instellingen','Competitieregels'],['history','Historiek','Afgesloten seizoenen'],['stats','Statistieken','Spelersprestaties'],['audit','Auditlog','Administratieve wijzigingen']];
 async function open(key){const ticket=++generation;current=key;tiles.hidden=true;detail.hidden=false;detail.replaceChildren();button('‹ Beheerdersdashboard',home);detail.append(el('h2',modules.find(m=>m[0]===key)?.[1]||key));const p=el('section');detail.append(p);try{await requireAdmin();if(ticket!==generation)return;await handlers[key](p);}catch(e){p.append(el('p',e.message||String(e)));}window.scrollTo(0,0);}
 function home(){generation++;current='';detail.hidden=true;detail.replaceChildren();tiles.hidden=false;}
 function showTabletCode(code,label,parent){const box=el('section');box.className='notice panel';box.append(el('strong',label));const value=el('p',String(code));value.style.cssText='font-size:1.35rem;font-weight:800;letter-spacing:.12em;word-break:break-all;user-select:all';box.append(value,el('p','Deze code is eenmalig en verloopt na 10 minuten. Voer hem meteen in op de tablet.'));button('Code kopiëren',async()=>{await navigator.clipboard.writeText(String(code));statusEl.textContent='Activatiecode gekopieerd.';},box);parent.append(box);}
+async function leaguePayments(p){
+ const data0=await rpc('admin_get_league_payment_data');
+ const filters=el('form');filters.className='panel league-payment-filters';filters.append(el('h3','Betalingen per seizoen'));
+ const field=(label,name,type='select')=>{const wrap=el('label',label);const input=el(type);input.name=name;wrap.append(input);filters.append(wrap);return input;};
+ const season=field('Seizoen','season'),division=field('Reeks','division'),status=field('Betaalstatus','status');
+ for(const row of data0.seasons||[]){const o=el('option',`${row.name} · ${row.status}`);o.value=row.id;season.append(o);}
+ const allDivision=el('option','Alle reeksen');allDivision.value='';division.append(allDivision);
+ for(const row of data0.divisions||[]){const o=el('option',row.name);o.value=row.id;division.append(o);}
+ for(const [v,t] of [['all','Alle betalingen'],['unpaid','Nog te betalen'],['paid','Betaald']]){const o=el('option',t);o.value=v;status.append(o);}
+ season.value=data0.selected_season_id||'';status.value='all';
+ const searchWrap=el('label','Speler zoeken'),search=el('input');search.type='search';search.placeholder='Naam van speler';searchWrap.append(search);filters.append(searchWrap);
+ const submit=el('button','Filters toepassen');submit.type='submit';filters.append(submit);p.append(filters);
+ const summary=el('div');summary.className='league-payment-summary';p.append(summary);
+ const results=el('section');results.className='league-payment-results';p.append(results);
+ let latest=[];
+ const money=v=>Number(v||0).toLocaleString('nl-BE',{style:'currency',currency:'EUR'});
+ function drawRows(){
+  results.replaceChildren();
+  const term=search.value.trim().toLocaleLowerCase('nl-BE');
+  const rows=latest.filter(r=>!term||String(r.player_name||'').toLocaleLowerCase('nl-BE').includes(term));
+  if(!rows.length){results.append(el('p','Geen spelers gevonden voor deze filters.'));return;}
+  for(const row of rows){
+   const card=el('article');card.className='panel league-payment-card';
+   const top=el('div');top.className='league-payment-card-head';
+   const person=el('div');person.append(el('h3',row.player_name||'Speler'),el('p',`${row.division_name||'Geen reeks'}${row.active===false?' · Niet actief':''} · ${money(row.amount_eur)}`));
+   const badge=el('strong',row.paid?'BETAALD':'OPENSTAAND');badge.className=row.paid?'payment-paid':'payment-unpaid';top.append(person,badge);card.append(top);
+   const controls=el('div');controls.className='league-payment-controls';
+   const paidLabel=el('label','Betaling ontvangen'),paid=el('input');paid.type='checkbox';paid.checked=!!row.paid;paidLabel.prepend(paid);
+   const dateLabel=el('label','Betaaldatum'),date=el('input');date.type='date';date.value=row.paid_at||'';dateLabel.append(date);
+   const notesLabel=el('label','Opmerking'),notes=el('input');notes.type='text';notes.maxLength=500;notes.value=row.notes||'';notes.placeholder='Optioneel';notesLabel.append(notes);
+   controls.append(paidLabel,dateLabel,notesLabel);card.append(controls);
+   button('Betaling opslaan',async()=>{
+    await rpc('admin_set_league_payment',{p_season_id:season.value,p_player_id:row.player_id,p_paid:paid.checked,p_paid_at:paid.value||null,p_notes:notes.value||null});
+    statusEl.textContent=`Betaling van ${row.player_name} opgeslagen.`;
+    await load();
+   },card);
+   results.append(card);
+  }
+ }
+ async function load(){
+  const r=await rpc('admin_get_league_payment_data',{p_season_id:nullable(season.value),p_division_id:nullable(division.value),p_status:status.value||'all'});
+  latest=r.payments||[];
+  const s=r.summary||{};
+  summary.innerHTML='';
+  for(const [label,value] of [['Ingeschreven',s.total||0],['Betaald',s.paid||0],['Openstaand',s.unpaid||0],['Ontvangen',money(s.paid_amount_eur)]]){
+   const item=el('div');item.className='league-payment-stat';item.append(el('small',label),el('b',value));summary.append(item);
+  }
+  drawRows();
+ }
+ season.onchange=async()=>{division.value='';const fresh=await rpc('admin_get_league_payment_data',{p_season_id:nullable(season.value),p_status:'all'});division.replaceChildren(allDivision.cloneNode(true));for(const row of fresh.divisions||[]){const o=el('option',row.name);o.value=row.id;division.append(o);}await load();};
+ search.oninput=drawRows;
+ filters.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await load();}catch(err){statusEl.textContent=err.message||String(err);}finally{submit.disabled=false;}};
+ await load();
+}
+
 const handlers={
 players:async p=>{const rows=await playerRows();table(rows,[['display_name','Naam'],['active','Actief'],['ado_player_id','ADO'],['profile_id','Account']],p);button('ADO-spelers importeren',()=>action('admin_import_ado_players',{},'ADO-spelers importeren?'),p);button('31 League-spelers automatisch aanmaken / aanvullen',async()=>{if(!confirm('De 31 spelers uit de Sportconnexions-startlijst toevoegen. Bestaande spelers en accountkoppelingen blijven behouden. Doorgaan?'))return;const r=await rpc('admin_import_league_seed_players');statusEl.textContent=`League-startlijst gecontroleerd: ${r.added} toegevoegd, ${r.already_existing} bestonden al.`;await open('players');},p);form('Nieuwe speler',[['first','Voornaam'],['last','Achternaam']],v=>action('admin_save_club_player',{p_first_name:v.first,p_last_name:v.last}),p);if(rows.length)form('Speler wijzigen',[select('id','Speler',playerOpts(rows)),['first','Voornaam'],['last','Achternaam'],select('active','Actief',yes)],v=>action('admin_save_club_player',{p_player_id:v.id,p_first_name:v.first,p_last_name:v.last,p_active:bool(v.active)},'Speler wijzigen?'),p);},
 accounts:async p=>{const rows=await playerRows(),accounts=(await rpc('admin_get_unlinked_accounts')).accounts;table(await read('profiles','display_name,first_name,last_name,role,ado_player_id'),[['display_name','Naam'],['role','Rol'],['ado_player_id','ADO']],p);table(accounts,[['display_name','Niet gekoppeld'],['profile_id','Account-ID']],p);if(rows.length&&accounts.length)form('Account koppelen',[select('player','Speler',playerOpts(rows)),select('account','Account',accounts.map(a=>[a.profile_id||a.id,a.display_name]))],v=>action('admin_link_player_account',{p_player_id:v.player,p_profile_id:v.account}),p);if(rows.length)form('Account ontkoppelen',[select('player','Speler',playerOpts(rows)),['reason','Reden']],v=>action('admin_unlink_player_account',{p_player_id:v.player,p_reason:v.reason},'Account ontkoppelen?'),p);},
 pins:async p=>{p.append(el('p','PIN-codes zijn niet uitleesbaar. Je kunt ze opnieuw instellen.'));form('Eigen beheerders-PIN',[['adminpin','Nieuwe 6-cijferige PIN','password']],v=>action('set_admin_pin',{p_pin:v.adminpin},'Eigen PIN vervangen?'),p);const rows=await playerRows();if(rows.length)form('Spelers-PIN',[select('id','Speler',playerOpts(rows)),['pin','Nieuwe 4-cijferige PIN','password']],v=>action('set_player_pin',{p_player_id:v.id,p_pin:v.pin},'Spelers-PIN vervangen?'),p);},
 ladder:p=>seasonModule(p,'ladder'),league:p=>seasonModule(p,'league'),
+payments:async p=>leaguePayments(p),
 challenges:async p=>{table(await read('challenges'),[['id','ID'],['challenger_id','Uitdager'],['opponent_id','Tegenstander'],['status','Status'],['scheduled_at','Planning']],p);button('Wedstrijdbeheer openen',()=>open('matches'),p);},
 matches:async p=>{let offset=0;const result=el('section');const filter=form('Wedstrijden zoeken',[select('competition','Competitie',[['','Alle'],['ladder','Ladder'],['league','League'],['challenge','Challenge'],['practice','Training']]),['search','Speler zoeken'],['status','Status (optioneel)']],async v=>{offset=0;await load(v);},p);p.append(result);async function load(v){const r=await rpc('admin_get_darts_matches',{p_competition:nullable(v.competition),p_search:nullable(v.search),p_status:nullable(v.status),p_limit:50,p_offset:offset});result.replaceChildren();for(const m of r.matches){const box=el('section');box.className='panel';box.append(el('h3',`${m.player1_name||'Speler 1'} – ${m.player2_name||'Speler 2'}`),el('p',`${m.status} · ${m.player1_legs??0}–${m.player2_legs??0}`));button('Beheren',()=>matchActions(box,m),box);result.append(box);}if(offset)button('Vorige pagina',async()=>{offset-=50;await load(v);},result);if(r.has_more)button('Volgende pagina',async()=>{offset+=50;await load(v);},result);}await load({});},
 disputes:async p=>{const r=await rpc('admin_get_match_disputes');show(r.disputes,p);button('Wedstrijdbeheer openen',()=>open('matches'),p);},
@@ -58,4 +114,4 @@ function leagueSeedEditor(p,s,players,r){
  p.append(box);
 }
 function matchActions(p,m){if(p.querySelector('.match-actions'))return;const a=el('section');a.className='match-actions';p.append(a);const base={p_match_id:m.match_id||m.id};form('Planning',[select('action','Actie',[['postpone','Uitstellen'],['cancel','Annuleren']]),['reason','Reden'],['deadline','Nieuwe deadline','datetime-local']],v=>action('admin_change_match_schedule',{...base,p_action:v.action,p_reason:v.reason,p_new_deadline:v.deadline?new Date(v.deadline).toISOString():null},'Planning wijzigen?'),a);form('Uitslag corrigeren',[['one','Legs speler 1','number',m.player1_legs],['two','Legs speler 2','number',m.player2_legs],['reason','Reden']],v=>action('admin_correct_darts_result',{...base,p_player1_legs:num(v.one),p_player2_legs:num(v.two),p_reason:v.reason,p_expected_revision:m.revision},'Uitslag corrigeren?'),a);form('Forfait of betwisting',[select('action','Actie',[['forfeit','Forfait'],['approve_dispute','Betwisting goedkeuren']]),select('winner','Winnaar',[['1','Speler 1'],['2','Speler 2']]),['reason','Reden']],v=>action('admin_finalize_darts_match',{...base,p_action:v.action,p_winner_side:num(v.winner),p_reason:v.reason,p_expected_revision:m.revision},'Resultaat administratief verwerken?'),a);form('Wedstrijd resetten',[['reason','Reden']],v=>action('admin_reset_darts_match',{...base,p_reason:v.reason},'Wedstrijd resetten?'),a);button('Correctiehistoriek',async()=>show(await rpc('admin_get_match_corrections',base),a),a);}
-(async()=>{try{admin=await requireAdmin();statusEl.textContent='Ingelogd als beheerder · V7.0 preview';for(const [key,name,desc] of modules){const b=button('',()=>open(key),tiles);b.append(el('strong',name),el('span',desc));}$('#dashboard').hidden=false;home();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;$('#dashboard').hidden=true;detail.replaceChildren();statusEl.textContent='Je bent uitgelogd.';}});}catch(e){statusEl.textContent=e.message;}})();
+(async()=>{try{admin=await requireAdmin();statusEl.textContent='Ingelogd als beheerder · V7.10';for(const [key,name,desc] of modules){const b=button('',()=>open(key),tiles);b.append(el('strong',name),el('span',desc));}$('#dashboard').hidden=false;home();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;$('#dashboard').hidden=true;detail.replaceChildren();statusEl.textContent='Je bent uitgelogd.';}});}catch(e){statusEl.textContent=e.message;}})();

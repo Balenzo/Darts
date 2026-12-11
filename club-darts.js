@@ -192,7 +192,7 @@ async function challengeView(root) {
   root.innerHTML = `<p data-message role="status"></p>${opponents.length ? `<form class="darts-card darts-form">
     <h2>Nieuwe challenge</h2><label>Tegenstander<select name="opponent">${options(pairs(opponents,'player_id','player_name'))}</select></label>
     <label>Startscore<select name="score"><option>501</option><option>301</option><option>701</option></select></label>
-    <label>Best of<select name="legs">${options([1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31].map(n => [n,n]))}</select></label>
+    <label>Best of<select name="legs">${options([1,3,5,7,9,11,13,15,17].map(n => [n,n]))}</select></label>
     <label><input type="checkbox" name="double" checked> Double out</label>
     <label>Voorgesteld moment<input type="datetime-local" name="date"></label>
     <label>Bericht<input maxlength="250" name="message"></label><button class="auth-primary">Verstuur uitdaging</button></form>` : ''}

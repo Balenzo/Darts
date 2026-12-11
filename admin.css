@@ -2,3 +2,28 @@
 
 #detail{scroll-margin-top:16px;min-height:120px}#detail h2{color:#efa05c}button:hover{border-color:#efa05c}button{touch-action:manipulation}
 #detail{overflow:visible;margin-top:16px}#detail button{padding:10px 14px;margin:4px 5px 4px 0}#detail h2{margin:18px 0}#detail h3{margin:8px 0 14px}.panel{background:#101f2e;border:1px solid #293849;border-radius:14px;padding:16px;margin:14px 0}.panel label{display:block;color:#a8bacd;margin:8px 0}.panel input,.panel select,.panel textarea{display:block;width:100%;margin:5px 0 10px;padding:11px;border:1px solid #405267;border-radius:8px;background:#142333;color:#fff;font:inherit}.panel textarea{min-height:180px;font-family:monospace}.table-wrap{overflow:auto;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142333;padding:14px;border-radius:10px;font-size:13px}#status{position:sticky;top:0;background:#091420;padding:10px 0;z-index:2}button:disabled{opacity:.55;cursor:wait} @media(max-width:600px){main{padding:14px}header img{width:44px}header h1{font-size:20px}#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles button{padding:12px}td,th{padding:8px;font-size:13px}}
+
+/* V7.10 – League-betalingen */
+.league-payment-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.league-payment-filters h3{grid-column:1/-1}
+.league-payment-filters label{display:block;color:#a8bacd;font-size:13px}
+.league-payment-filters input,.league-payment-filters select{display:block;width:100%;margin:6px 0 0;padding:10px;background:#142333;border:1px solid #405267;border-radius:8px;color:#fff;font:inherit}
+.league-payment-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin:14px 0}
+.league-payment-stat{padding:13px;background:#101f2e;border:1px solid #293849;border-radius:12px}
+.league-payment-stat small,.league-payment-stat b{display:block}
+.league-payment-stat small{color:#a8bacd;font-size:12px}
+.league-payment-stat b{margin-top:5px;color:#efa15c;font-size:19px}
+.league-payment-results{display:grid;gap:10px}
+.league-payment-card{margin:0}
+.league-payment-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.league-payment-card-head h3{margin:0 0 4px;color:#fff}
+.league-payment-card-head p{margin:0;font-size:13px}
+.payment-paid,.payment-unpaid{font-size:11px;letter-spacing:.04em;white-space:nowrap}
+.payment-paid{color:#78d6a1}
+.payment-unpaid{color:#efa15c}
+.league-payment-controls{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(150px,1fr) minmax(150px,1fr);gap:10px;margin:12px 0}
+.league-payment-controls label{display:block;color:#a8bacd;font-size:12px}
+.league-payment-controls label:first-child{display:flex;align-items:center;gap:8px;padding-top:22px}
+.league-payment-controls input{display:block;width:100%;margin:5px 0 0;padding:9px;background:#142333;border:1px solid #405267;border-radius:8px;color:#fff;font:inherit}
+.league-payment-controls input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#efa15c}
+@media(max-width:620px){.league-payment-controls{grid-template-columns:1fr 1fr}.league-payment-controls label:last-child{grid-column:1/-1}}
