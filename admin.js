@@ -76,7 +76,29 @@ async function leaguePayments(p){
 }
 
 const handlers={
-players:async p=>{const rows=await playerRows();table(rows,[['display_name','Naam'],['active','Actief'],['ado_player_id','ADO'],['profile_id','Account']],p);button('ADO-spelers importeren',()=>action('admin_import_ado_players',{},'ADO-spelers importeren?'),p);button('31 League-spelers automatisch aanmaken / aanvullen',async()=>{if(!confirm('De 31 spelers uit de Sportconnexions-startlijst toevoegen. Bestaande spelers en accountkoppelingen blijven behouden. Doorgaan?'))return;const r=await rpc('admin_import_league_seed_players');statusEl.textContent=`League-startlijst gecontroleerd: ${r.added} toegevoegd, ${r.already_existing} bestonden al.`;await open('players');},p);form('Nieuwe speler',[['first','Voornaam'],['last','Achternaam']],v=>action('admin_save_club_player',{p_first_name:v.first,p_last_name:v.last}),p);if(rows.length)form('Speler wijzigen',[select('id','Speler',playerOpts(rows)),['first','Voornaam'],['last','Achternaam'],select('active','Actief',yes)],v=>action('admin_save_club_player',{p_player_id:v.id,p_first_name:v.first,p_last_name:v.last,p_active:bool(v.active)},'Speler wijzigen?'),p);},
+players:async p=>{
+ const rows=await playerRows();
+ if(rows.length){
+  const removeBox=el('section');removeBox.className='panel';
+  removeBox.append(el('h3','Clubspelersprofiel verwijderen'),el('p','Verwijdert of anonimiseert alleen het clubspelersprofiel. Het app-account, de afzonderlijke League-deelnemer, League-inschrijvingen, League-resultaten en League-PIN blijven behouden. Eventuele Ladder- en Challenge-activiteiten van dit clubprofiel worden stopgezet.'));
+  const label=el('label','Selecteer clubspeler'),choice=el('select');
+  for(const player of rows){const o=el('option',`${player.display_name||'Onbekende speler'}${player.profile_id?' · gekoppeld account':''}`);o.value=player.player_id;choice.append(o);}
+  label.append(choice);removeBox.append(label);
+  button('Clubspelersprofiel verwijderen',async()=>{
+   const player=rows.find(x=>x.player_id===choice.value);if(!player)throw Error('Selecteer eerst een speler.');
+   if(!confirm(`Het clubspelersprofiel van ${player.display_name||'deze speler'} verwijderen?\n\nHet app-account blijft bestaan. Een bestaande League-inschrijving, League-historiek en League-PIN blijven behouden. Eventuele Ladder-/Challenge-activiteiten van dit clubprofiel worden stopgezet.`))return;
+   const result=await rpc('admin_delete_club_player',{p_player_id:choice.value});
+   statusEl.textContent=`Clubspelersprofiel verwijderd/ontkoppeld. League-identiteit behouden: ${result.league_identity_preserved?'ja':'niet van toepassing'}. League-PIN behouden: ${result.league_pin_preserved?'ja':'niet van toepassing'}. Geannuleerde niet-League-wedstrijden: ${result.cancelled_matches||0}.`;
+   await open('players');
+  },removeBox);
+  p.append(removeBox);
+ }
+ table(rows,[['display_name','Naam'],['active','Actief'],['ado_player_id','ADO'],['profile_id','Account']],p);
+ button('ADO-spelers importeren',()=>action('admin_import_ado_players',{},'ADO-spelers importeren?'),p);
+ button('31 League-spelers automatisch aanmaken / aanvullen',async()=>{if(!confirm('De 31 spelers uit de Sportconnexions-startlijst toevoegen. Bestaande spelers en accountkoppelingen blijven behouden. Doorgaan?'))return;const r=await rpc('admin_import_league_seed_players');statusEl.textContent=`League-startlijst gecontroleerd: ${r.added} toegevoegd, ${r.already_existing} bestonden al.`;await open('players');},p);
+ form('Nieuwe speler',[['first','Voornaam'],['last','Achternaam']],v=>action('admin_save_club_player',{p_first_name:v.first,p_last_name:v.last}),p);
+ if(rows.length)form('Speler wijzigen',[select('id','Speler',playerOpts(rows)),['first','Voornaam'],['last','Achternaam'],select('active','Actief',yes)],v=>action('admin_save_club_player',{p_player_id:v.id,p_first_name:v.first,p_last_name:v.last,p_active:bool(v.active)},'Speler wijzigen?'),p);
+},
 accounts:async p=>{const rows=await playerRows(),accounts=(await rpc('admin_get_unlinked_accounts')).accounts;table(await read('profiles','display_name,first_name,last_name,role,ado_player_id'),[['display_name','Naam'],['role','Rol'],['ado_player_id','ADO']],p);table(accounts,[['display_name','Niet gekoppeld'],['profile_id','Account-ID']],p);if(rows.length&&accounts.length)form('Account koppelen',[select('player','Speler',playerOpts(rows)),select('account','Account',accounts.map(a=>[a.profile_id||a.id,a.display_name]))],v=>action('admin_link_player_account',{p_player_id:v.player,p_profile_id:v.account}),p);if(rows.length)form('Account ontkoppelen',[select('player','Speler',playerOpts(rows)),['reason','Reden']],v=>action('admin_unlink_player_account',{p_player_id:v.player,p_reason:v.reason},'Account ontkoppelen?'),p);},
 pins:async p=>{p.append(el('p','PIN-codes zijn niet uitleesbaar. Je kunt ze opnieuw instellen.'));form('Eigen beheerders-PIN',[['adminpin','Nieuwe 6-cijferige PIN','password']],v=>action('set_admin_pin',{p_pin:v.adminpin},'Eigen PIN vervangen?'),p);const rows=await playerRows();if(rows.length)form('Spelers-PIN',[select('id','Speler',playerOpts(rows)),['pin','Nieuwe 4-cijferige PIN','password']],v=>action('set_player_pin',{p_player_id:v.id,p_pin:v.pin},'Spelers-PIN vervangen?'),p);},
 ladder:p=>seasonModule(p,'ladder'),league:p=>seasonModule(p,'league'),
@@ -90,7 +112,7 @@ history:async p=>{const r=await rpc('admin_get_darts_seasons');const rows=r.seas
 stats:async p=>{const rows=await playerRows();if(rows.length)form('Spelerstatistieken',[select('id','Speler',playerOpts(rows)),select('competition','Competitie',[['','Alle'],['ladder','Ladder'],['league','League'],['challenge','Challenge'],['practice','Training']])],async v=>{const old=p.querySelector('pre');old?.remove();show(await rpc('get_player_darts_statistics',{p_player_id:v.id,p_competition:nullable(v.competition)}),p);},p);},
 audit:async p=>{const {data,error}=await db.from('darts_admin_audit').select('created_at,action,reason,admin_id,match_id,player_id,details').order('created_at',{ascending:false}).limit(100);if(error)throw error;table(data,[['created_at','Datum'],['action','Actie'],['reason','Reden'],['admin_id','Beheerder'],['details','Details']],p);}
 };
-async function seasonModule(p,competition){const r=await rpc('admin_get_darts_seasons',{p_competition:competition}),players=await playerRows();form('Nieuw seizoen',[['name','Naam','text','Bal Enzo League 2027'],['start','Startdatum','date','2027-01-11'],['end','Einddatum (optioneel)','date']],v=>action('admin_create_darts_season',{p_competition:competition,p_name:v.name,p_start_date:v.start,p_end_date:nullable(v.end)}),p);const area=el('section');for(const s of r.seasons)button(`${s.name} · ${s.status}`,async()=>{area.replaceChildren();await seasonDetail(area,s,players);},p);p.append(area);}
+async function seasonModule(p,competition){const r=await rpc('admin_get_darts_seasons',{p_competition:competition}),players=await playerRows();form('Nieuw seizoen',[['name','Naam','text','Bal Enzo League 2027'],['start','Startdatum','date','2027-01-11'],['end','Einddatum (optioneel)','date']],v=>action(competition==='league'?'admin_create_signup_season':'admin_create_darts_season',{p_competition:competition,p_name:v.name,p_start_date:v.start,p_end_date:nullable(v.end)}),p);const area=el('section');for(const s of r.seasons)button(`${s.name} · ${s.status}`,async()=>{area.replaceChildren();await seasonDetail(area,s,players);},p);p.append(area);}
 async function seasonDetail(p,s,players){
  const base={p_season_id:s.id},draft=s.status==='draft',active=s.status==='active';
  heading(s.name,p);
@@ -110,7 +132,7 @@ async function seasonDetail(p,s,players){
  if(draft){
   form('Divisie instellen',[['number','Divisienummer','number'],['name','Naam'],['max','Capaciteit','number','8']],v=>action('admin_save_league_division',{...base,p_division_number:num(v.number),p_name:v.name,p_max_players:num(v.max)}),p);
   if(accountPlayers.length&&divisions.length)form('App-account indelen',[select('id','App-account',playerOpts(accountPlayers)),select('division','Divisie',divisions.map(d=>[d.id,d.name])),select('active','Actief',yes),['seed','Startpositie (optioneel)','number']],v=>action('admin_save_league_entry',{...base,p_player_id:v.id,p_division_id:v.division,p_active:bool(v.active),p_seed_position:num(v.seed)}),p);
-  leagueSeedEditor(p,s,accountPlayers,r);await leagueSignupManagement(p,s);
+  await leagueSeedEditor(p,s,accountPlayers,r);await leagueSignupManagement(p,s);
   button('League-draft verwijderen',()=>action('admin_delete_league_draft',base,`Ben je zeker dat je de volledige League-draft "${s.name}" wilt verwijderen? Alle inschrijvingen en de voorlopige indeling van dit concept worden verwijderd. App-accounts blijven behouden.`),p);
  }
  if(active){button('Wedstrijdschema genereren',()=>action('admin_generate_league_schedule',base,'Schema genereren?'),p);form('Seizoen afsluiten',[['name','Naam volgend seizoen'],['start','Start volgend seizoen','date']],v=>action('admin_finish_league_season',{...base,p_new_season_name:v.name,p_new_start_date:nullable(v.start)},'Seizoen afsluiten en nieuw concept maken?'),p);}
@@ -147,11 +169,14 @@ const initialLeagueRanking=[
 'Marco Meersman','Thierry Vanhoucke','Iwan Verbraeken','Enzo Kats','Kurt Alpaerts','Sten Verbraeken','Erik Deckers','Stefan Peeters',
 'Nico Weuts','Christian Swolfs','Bart Loyson','Michel Borgers','Andreas Telser','Marc Vermeiren','Nasja Segal'
 ];
-function leagueSeedEditor(p,s,players,r){
+async function leagueSeedEditor(p,s,players,r){
+ const signupData=await rpc('admin_get_league_signup_players',{p_season_id:s.id});
+ const selfSignups=(signupData.players||[]).filter(x=>x.source==='self_signup');
  const box=el('section');box.className='panel';box.append(el('h3','Voorlopige startindeling · Bal Enzo League'));
- box.append(el('p','De Sportconnexions-volgorde is de voorlopige ranking. Plaats 28 is niet zichtbaar en wordt niet verzonnen. De volgorde blijft aanpasbaar zolang het seizoen een concept is. Je kunt alleen spelers selecteren die al een app-account hebben; een clubspelersprofiel is niet nodig.'));
+ box.append(el('p','De Sportconnexions-volgorde is de voorlopige ranking. Plaats 28 is niet zichtbaar en wordt niet verzonnen. Nieuwe zelfinschrijvers worden automatisch onderaan toegevoegd; je kunt de volgorde aanpassen. Pas na opslaan worden ze definitief aan een reeks toegewezen. Een clubspelersprofiel is niet nodig.'));
  const byName=new Map(players.map(x=>[String(x.display_name||`${x.first_name||''} ${x.last_name||''}`).trim().toLocaleLowerCase('nl-BE'),x]));
  const saved=(r.league_entries||[]).filter(x=>x.active!==false).slice().sort((a,b)=>{const da=(r.league_divisions||[]).find(d=>d.id===a.division_id)?.division_number||99,db=(r.league_divisions||[]).find(d=>d.id===b.division_id)?.division_number||99;return da-db||((a.seed_position||999)-(b.seed_position||999));});let order=(saved.length?saved.map(x=>byName.get(String(x.display_name||'').toLocaleLowerCase('nl-BE'))).filter(Boolean):initialLeagueRanking.map(n=>byName.get(n.toLocaleLowerCase('nl-BE'))).filter(Boolean)).map(x=>({id:x.id||x.player_id,name:x.display_name||`${x.first_name||''} ${x.last_name||''}`}));
+ const included=new Set(order.map(x=>x.id));for(const signup of selfSignups){const account=players.find(x=>(x.id||x.player_id)===signup.player_id);if(account&&!included.has(account.id||account.player_id)){const id=account.id||account.player_id;order.push({id,name:account.display_name||`${account.first_name||''} ${account.last_name||''}`});included.add(id);}}
  const missing=initialLeagueRanking.filter(n=>!byName.has(n.toLocaleLowerCase('nl-BE')));
  const list=el('ol');list.className='league-seed-list';
  const draw=()=>{list.replaceChildren();order.forEach((x,i)=>{const li=el('li',`${i+1}. ${x.name} `);button('↑',()=>{if(i){[order[i-1],order[i]]=[order[i],order[i-1]];draw();}},li);button('↓',()=>{if(i<order.length-1){[order[i+1],order[i]]=[order[i],order[i+1]];draw();}},li);list.append(li);});};
@@ -159,8 +184,20 @@ function leagueSeedEditor(p,s,players,r){
  if(missing.length){const warning=el('p',`Nog geen app-account gevonden voor: ${missing.join(', ')}. Deze namen kunnen later worden toegevoegd zodra hun app-account bestaat.`);warning.className='notice';box.append(warning);}
  const extras=players.filter(x=>!order.some(o=>o.id===(x.id||x.player_id)));
  if(extras.length){const f=el('form');f.className='inline-add';const sel=el('select');for(const x of extras){const o=el('option',x.display_name||`${x.first_name||''} ${x.last_name||''}`);o.value=x.id||x.player_id;sel.append(o);}const add=el('button','Speler toevoegen');f.append(sel,add);f.onsubmit=e=>{e.preventDefault();const x=extras.find(z=>(z.id||z.player_id)===sel.value);if(x){order.push({id:x.id||x.player_id,name:x.display_name||`${x.first_name||''} ${x.last_name||''}`});extras.splice(extras.indexOf(x),1);draw();}};box.append(f);}
- button('Opslaan als voorlopige League-indeling',async()=>{if(!order.length)throw Error('Er zijn nog geen app-accounts geselecteerd. Voeg eerst bestaande app-accounts toe aan de indeling.');if(!confirm(`De voorlopige ranking met ${order.length} spelers opslaan in 4 reeksen (8 + 8 + 8 + 7)?`))return;const capacities=[8,8,8,7];for(let i=0;i<4;i++){await rpc('admin_save_league_division',{p_season_id:s.id,p_division_number:i+1,p_name:`Reeks ${String.fromCharCode(65+i)}`,p_max_players:capacities[i]});}const refreshed=await rpc('admin_get_league_management',{p_season_id:s.id});const divisions=(refreshed.league_divisions||[]).slice().sort((a,b)=>a.division_number-b.division_number);if(divisions.length<4)throw Error('Niet alle vier reeksen konden worden klaargezet.');for(let i=0;i<order.length;i++){const divisionIndex=Math.min(3,Math.floor(i/8));const seed=(i%8)+1;await rpc('admin_save_league_entry',{p_season_id:s.id,p_player_id:order[i].id,p_division_id:divisions[divisionIndex].id,p_active:true,p_seed_position:seed});}statusEl.textContent=`Voorlopige indeling opgeslagen: ${order.length} app-accounts verdeeld over vier reeksen.`;await open('league');},box);
+ button('Opslaan als voorlopige League-indeling',async()=>{
+  if(order.length<2)throw Error('Er zijn minstens twee app-accounts nodig om een League-indeling te maken. Alle aanmeldingen blijven wel bewaard.');
+  const divisionCount=Math.ceil(order.length/8);
+  const baseSize=Math.floor(order.length/divisionCount);
+  const remainder=order.length%divisionCount;
+  const divisionSizes=Array.from({length:divisionCount},(_,i)=>baseSize+(i<remainder?1:0));
+  if(divisionSizes.some(n=>n<2||n>8))throw Error('De deelnemers kunnen niet veilig over reeksen van 2 tot 8 spelers verdeeld worden.');
+  const summary=divisionSizes.map((n,i)=>`Reeks ${i+1}: ${n}`).join(' · ');
+  if(!confirm(`De voorlopige ranking met ${order.length} spelers opslaan?\n\n${summary}\n\nIedere reeks bevat 2 tot 8 spelers. Het aantal reeksen groeit automatisch mee.`))return;
+  await rpc('admin_sync_league_divisions',{p_season_id:s.id,p_player_ids:order.map(x=>x.id),p_division_sizes:divisionSizes});
+  statusEl.textContent=`Voorlopige League-indeling opgeslagen: ${order.length} spelers verdeeld over ${divisionCount} reeksen.`;
+  await open('league');
+ },box);
  p.append(box);
 }
 function matchActions(p,m){if(p.querySelector('.match-actions'))return;const a=el('section');a.className='match-actions';p.append(a);const base={p_match_id:m.match_id||m.id};form('Planning',[select('action','Actie',[['postpone','Uitstellen'],['cancel','Annuleren']]),['reason','Reden'],['deadline','Nieuwe deadline','datetime-local']],v=>action('admin_change_match_schedule',{...base,p_action:v.action,p_reason:v.reason,p_new_deadline:v.deadline?new Date(v.deadline).toISOString():null},'Planning wijzigen?'),a);form('Uitslag corrigeren',[['one','Legs speler 1','number',m.player1_legs],['two','Legs speler 2','number',m.player2_legs],['reason','Reden']],v=>action('admin_correct_darts_result',{...base,p_player1_legs:num(v.one),p_player2_legs:num(v.two),p_reason:v.reason,p_expected_revision:m.revision},'Uitslag corrigeren?'),a);form('Forfait of betwisting',[select('action','Actie',[['forfeit','Forfait'],['approve_dispute','Betwisting goedkeuren']]),select('winner','Winnaar',[['1','Speler 1'],['2','Speler 2']]),['reason','Reden']],v=>action('admin_finalize_darts_match',{...base,p_action:v.action,p_winner_side:num(v.winner),p_reason:v.reason,p_expected_revision:m.revision},'Resultaat administratief verwerken?'),a);form('Wedstrijd resetten',[['reason','Reden']],v=>action('admin_reset_darts_match',{...base,p_reason:v.reason},'Wedstrijd resetten?'),a);button('Correctiehistoriek',async()=>show(await rpc('admin_get_match_corrections',base),a),a);}
-(async()=>{try{admin=await requireAdmin();statusEl.textContent='Ingelogd als beheerder · V7.10';for(const [key,name,desc] of modules){const b=button('',()=>open(key),tiles);b.append(el('strong',name),el('span',desc));}$('#dashboard').hidden=false;home();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;$('#dashboard').hidden=true;detail.replaceChildren();statusEl.textContent='Je bent uitgelogd.';}});}catch(e){statusEl.textContent=e.message;}})();
+(async()=>{try{admin=await requireAdmin();statusEl.textContent='Ingelogd als beheerder · V7.10.14';for(const [key,name,desc] of modules){const b=button('',()=>open(key),tiles);b.append(el('strong',name),el('span',desc));}$('#dashboard').hidden=false;home();db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){generation++;$('#dashboard').hidden=true;detail.replaceChildren();statusEl.textContent='Je bent uitgelogd.';}});}catch(e){statusEl.textContent=e.message;}})();

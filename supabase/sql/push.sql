@@ -55,9 +55,16 @@ CREATE OR REPLACE FUNCTION public.v7_queue_push(p_players uuid[], p_title text, 
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
   INSERT INTO public.darts_push_outbox(endpoint,title,body,route)
   SELECT DISTINCT subscription.endpoint,p_title,p_body,p_route
-  FROM public.club_players player
-  JOIN public.darts_push_subscriptions subscription ON subscription.profile_id=player.profile_id
-  WHERE player.active AND player.id=ANY(p_players);
+  FROM public.darts_push_subscriptions subscription
+  WHERE subscription.profile_id IN (
+    SELECT player.profile_id FROM public.club_players player
+    WHERE player.active AND player.profile_id IS NOT NULL AND player.id=ANY(p_players)
+    UNION
+    SELECT player.profile_id FROM public.league_players player
+    WHERE player.active AND player.profile_id IS NOT NULL AND player.id=ANY(p_players)
+    UNION
+    SELECT account.id FROM public.profiles account WHERE account.id=ANY(p_players)
+  );
 $$;
 
 CREATE OR REPLACE FUNCTION public.v7_challenge_push()

@@ -1,4 +1,6 @@
 # Bal Enzo Darts V7.10.2
+> **Nieuwste versie:** volg voor de huidige League-account-, clubprofiel- en pushmeldingenaanpassingen eerst `INSTALLATIE_V7.10.14.md`. Deze handleiding bevat oudere algemene installatiestappen.
+
 
 Gebaseerd op V7.9.2. Bewaar de oorspronkelijke V7.9.2-ZIP als aparte fallback.
 
@@ -101,7 +103,7 @@ Supabase-documentatie over de [planning van Edge Functions](https://supabase.com
 2. Open **Beheer → Tablets** op je eigen toestel en maak een eenmalige code voor bord 1. Open de webapp op de eerste iPad, bij voorkeur vanuit het beginscherm met Safari. Meld je daar aan als beheerder, ga naar **Beheerderspaneel → Tablets → Scorebordtablet openen** en voer de code in.
 3. Herhaal op iPad 2 met de code voor bord 2. Beide iPads onthouden hun bord en hervatten een actieve wedstrijd na opnieuw openen. Gebruik een vervangcode als je een lopende wedstrijd moet overzetten naar een andere iPad.
 4. **Beheer · Uitgang** vereist een persoonlijke zescijferige beheerders-PIN. Na een correcte PIN blijft de beheerder vijf minuten buiten de scorebordweergave. Beheeracties blijven een geldige accountlogin vereisen. Voor een vergrendeling van de iPad zelf zet je daarnaast **Begeleide toegang** aan in iPadOS en start je die in de webapp. De app-PIN regelt alleen de uitgang binnen de app.
-5. Configureer de ladder met een handmatige startranking en de bestaande ronde-instellingen. De planner maakt de koppelingen. Gebruik voor de Bal Enzo League het afgesproken formaat van vier reeksen met elk acht spelers. Maak de reeksen aan en deel de spelers in via **Beheer → League**.
+5. Configureer de ladder met een handmatige startranking en de bestaande ronde-instellingen. De planner maakt de koppelingen. Gebruik voor de Bal Enzo League de voorlopige startindeling via **Beheer → League**. V7.10.14 verdeelt alle ingeschreven spelers automatisch evenwichtig over reeksen met 2 tot 8 deelnemers; het aantal reeksen groeit mee.
 
 ## Gecontroleerd en nog te testen
 

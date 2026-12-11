@@ -730,7 +730,7 @@ BEGIN
         r.pid;
 
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.generate_league_schedule(p_season_id uuid)
@@ -1109,7 +1109,7 @@ BEGIN
     );
 
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.run_self_signup_starts()
@@ -1164,7 +1164,7 @@ BEGIN
   END LOOP;
   RETURN started;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_save_league_entry(p_season_id uuid, p_player_id uuid, p_division_id uuid, p_active boolean DEFAULT true, p_seed_position integer DEFAULT NULL::integer)
@@ -1190,7 +1190,7 @@ BEGIN
  INSERT INTO public.darts_admin_audit(admin_id,action,details) VALUES(auth.uid(),'league_entry_saved',jsonb_build_object('season_id',s.id,'player_id',p_player_id,'division_id',p_division_id,'active',p_active));
  RETURN jsonb_build_object('success',true);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_batch_enroll_players(p_season_id uuid, p_player_ids uuid[], p_division_id uuid DEFAULT NULL::uuid)
@@ -1247,7 +1247,7 @@ BEGIN
   END LOOP;
   RETURN jsonb_build_object('success',true,'added',added,'skipped',skipped);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_remove_league_signup_player(p_season_id uuid, p_player_id uuid)
@@ -1294,7 +1294,7 @@ BEGIN
   ));
   RETURN jsonb_build_object('success',true,'profile_preserved',true);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_get_league_payment_data(p_season_id uuid DEFAULT NULL::uuid, p_division_id uuid DEFAULT NULL::uuid, p_status text DEFAULT 'all'::text)
@@ -1413,7 +1413,7 @@ BEGIN
     )
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_set_league_payment(p_season_id uuid, p_player_id uuid, p_paid boolean, p_paid_at date DEFAULT NULL::date, p_notes text DEFAULT NULL::text)
@@ -1463,7 +1463,7 @@ BEGIN
     'paid', p_paid, 'paid_at', v_paid_at, 'amount_eur', 10.00
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.admin_get_league_signup_players(p_season_id uuid)
@@ -1846,7 +1846,7 @@ BEGIN
     'message', 'Voorstel verstuurd. De reservatie wordt pas definitief na goedkeuring door je tegenstander.'
   );
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.respond_board_reservation_request(p_request_id uuid, p_accept boolean)
@@ -2045,7 +2045,7 @@ BEGIN
 
   RETURN jsonb_build_object('success', true, 'status', 'confirmed', 'message', 'Goedgekeurd. De reservatie staat nu definitief in de kalender.');
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.get_board_matches(p_device_token text, p_competition text DEFAULT NULL::text)
@@ -2292,7 +2292,7 @@ BEGIN
     );
 
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.verify_player_pin(p_player_id uuid, p_pin text)
@@ -2430,7 +2430,7 @@ BEGIN
 
     END IF;
 END;
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION public.app_get_league_signup_overview() FROM PUBLIC;

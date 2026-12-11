@@ -1,2 +1,2 @@
-// Vul de publieke VAPID-sleutel uit de installatie-instructies in.
-const dartsVapidPublicKey = '';
+// Vul hier uitsluitend de PUBLIEKE VAPID-sleutel in. Zet de private sleutel nooit in GitHub.
+window.DARTS_VAPID_PUBLIC_KEY = '';
