@@ -128,3 +128,8 @@ Supabase-documentatie over de [planning van Edge Functions](https://supabase.com
 7. Open het beheerderspaneel en controleer **League-betalingen**. Selecteer seizoen, reeks en betaalstatus; registreer een betaaldatum per speler.
 
 **Belangrijk:** de V7.10.2-zip is een frontend-update plus een aparte SQL-migratie. De SQL moet eerst handmatig in Supabase worden uitgevoerd; het ZIP-bestand voert geen databasewijzigingen automatisch uit.
+
+
+## Nieuwste pushconfiguratie
+
+Volg voor V7.10.15 de volledige stappen uit `INSTALLATIE_V7.10.15_PUSH.md`. Het aparte `DARTS_PUSH_SERVER_SECRETS_V7.10.15.env`-bestand mag nooit naar GitHub worden gepusht.

@@ -272,3 +272,10 @@ a.club-pool-card:active{border-color:var(--accent);transform:scale(.99)}
   .private-messages{max-width:100%;}
   .message-bubble{max-width:86%;}
 }
+
+
+/* V7.10.15 – pushinstellingen */
+.push-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.push-actions button{max-width:100%;white-space:normal}
+.push-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:520px){.push-actions{display:grid;grid-template-columns:1fr}.push-actions button{width:100%}}

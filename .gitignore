@@ -1,0 +1,5 @@
+# Never commit Supabase / push secrets
+.env
+.env.*
+*.env
+supabase/functions/.env
