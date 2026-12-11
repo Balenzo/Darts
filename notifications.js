@@ -27,26 +27,33 @@
     const toggle = root.querySelector('[data-push-toggle]');
     const test = root.querySelector('[data-push-test]');
     const say = message => { if (status && root.isConnected) status.textContent = message; };
-    const setButtons = (enabled, busy=false) => {
+    const setButtons = (enabled, busy=false, available=true) => {
       if (!root.isConnected) return;
-      toggle.disabled = busy;
+      toggle.disabled = busy || !available;
       test.disabled = busy || !enabled;
       toggle.textContent = enabled ? 'Pushmeldingen uitschakelen' : 'Pushmeldingen inschakelen';
     };
 
-    if (!client) { say('Pushmeldingen konden niet worden geladen: Supabase is niet beschikbaar.'); return; }
+    if (!client) {
+      say('Pushmeldingen konden niet worden geladen: de verbinding met Supabase ontbreekt.');
+      setButtons(false, false, false);
+      return;
+    }
     if (!window.isSecureContext || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
       say('Deze browser ondersteunt geen pushmeldingen op deze pagina. Gebruik de beveiligde, geïnstalleerde Bal Enzo Darts-app.');
+      setButtons(false, false, false);
       return;
     }
     if (isIOS() && !isStandalone()) {
-      say('Op iPhone/iPad moet je Bal Enzo Darts eerst via Safari aan het beginscherm toevoegen en daarna via het app-icoon openen. In die geïnstalleerde app kun je meldingen inschakelen.');
+      say('Open Bal Enzo Darts via het beginschermicoon. Pushmeldingen werken op iPhone/iPad niet in een gewone Safari-tab.');
+      setButtons(false, false, false);
       return;
     }
 
     const publicKey = window.DARTS_VAPID_PUBLIC_KEY || '';
-    if (!publicKey) {
-      say('De club heeft de publieke VAPID-sleutel nog niet ingesteld.');
+    if (!/^[A-Za-z0-9_-]{80,100}$/.test(publicKey)) {
+      say('De publieke pushconfiguratie is niet geladen. Sluit de app volledig, open ze opnieuw en probeer nog eens.');
+      setButtons(false, false, false);
       return;
     }
 
@@ -54,9 +61,10 @@
     let subscription;
     let enabled = false;
     try {
-      registration = await navigator.serviceWorker.getRegistration('./')
-        || await navigator.serviceWorker.register('./sw.js');
-      await navigator.serviceWorker.ready;
+      // A force-updated service worker prevents an older cached app shell from hiding the VAPID key.
+      registration = await navigator.serviceWorker.register('./sw.js?v=7.10.16', { updateViaCache: 'none' });
+      await registration.update().catch(() => {});
+      registration = await navigator.serviceWorker.ready;
       subscription = await registration.pushManager.getSubscription();
       if (subscription) {
         const check = await client.rpc('v7_push_registered', {p_endpoint: subscription.endpoint});
@@ -64,15 +72,16 @@
         enabled = check.data === true;
       }
       if (!root.isConnected) return;
-      setButtons(enabled);
-      if (Notification.permission === 'denied') {
-        say('Meldingen zijn geblokkeerd in de browserinstellingen. Zet meldingen voor Bal Enzo Darts daar eerst weer aan.');
+      const permissionBlocked = Notification.permission === 'denied';
+      if (permissionBlocked) {
+        say('Meldingen zijn geblokkeerd in de iPhone-/browserinstellingen. Zet meldingen voor Bal Enzo Darts daar eerst weer aan.');
       } else {
-        say(enabled ? 'Pushmeldingen staan aan op dit toestel.' : 'Pushmeldingen staan uit op dit toestel.');
+        say(enabled ? 'Pushmeldingen staan aan op dit toestel.' : 'Pushconfiguratie geladen. Schakel meldingen in op dit toestel.');
       }
+      setButtons(enabled, false, !permissionBlocked);
 
       toggle.onclick = async () => {
-        setButtons(enabled, true);
+        setButtons(enabled, true, true);
         try {
           if (enabled && subscription) {
             const removed = await client.rpc('v7_push_remove', {p_endpoint: subscription.endpoint});
@@ -83,7 +92,7 @@
             say('Pushmeldingen zijn uitgeschakeld op dit toestel.');
           } else {
             const permission = await Notification.requestPermission();
-            if (permission !== 'granted') throw Error('Geen toestemming. Schakel meldingen voor Bal Enzo Darts in via de browserinstellingen.');
+            if (permission !== 'granted') throw Error('Geen toestemming. Schakel meldingen voor Bal Enzo Darts in via de iPhone-instellingen.');
             if (!subscription) {
               subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
@@ -98,17 +107,17 @@
             });
             if (saved.error) throw saved.error;
             enabled = true;
-            say('Pushmeldingen staan aan op dit toestel. Stuur een testmelding om de volledige verbinding te controleren.');
+            say('Pushmeldingen staan aan op dit toestel. Stuur nu een testmelding om de verbinding te controleren.');
           }
         } catch (error) {
           say(error?.message || 'Pushinstelling kon niet worden opgeslagen.');
         } finally {
-          setButtons(enabled);
+          setButtons(enabled, false, true);
         }
       };
 
       test.onclick = async () => {
-        setButtons(enabled, true);
+        setButtons(enabled, true, true);
         try {
           const result = await client.rpc('v7_push_test');
           if (result.error) throw result.error;
@@ -118,12 +127,12 @@
         } catch (error) {
           say(error?.message || 'De testmelding kon niet worden ingepland. Controleer de Supabase pushserver en Cron.');
         } finally {
-          setButtons(enabled);
+          setButtons(enabled, false, true);
         }
       };
     } catch (error) {
       say('Pushinstellingen konden niet worden geladen: ' + (error?.message || String(error)));
-      setButtons(false);
+      setButtons(false, false, false);
     }
   };
 })();

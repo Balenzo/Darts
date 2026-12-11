@@ -279,3 +279,20 @@ a.club-pool-card:active{border-color:var(--accent);transform:scale(.99)}
 .push-actions button{max-width:100%;white-space:normal}
 .push-actions button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:520px){.push-actions{display:grid;grid-template-columns:1fr}.push-actions button{width:100%}}
+
+/* V7.10.16 – voorkom dubbel-tik-zoom op touchscreens; pinch-zoom blijft beschikbaar. */
+html{touch-action:manipulation}
+
+/* V7.10.16 – compacte push-snelkoppeling op Home. */
+.push-home-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:11px 13px;border:1px solid #293849;border-radius:12px;background:#0d1b29;min-width:0}
+.push-home-copy{display:grid;gap:3px;min-width:0}
+.push-home-copy b{font-size:14px;color:#fff}
+.push-home-copy small{font-size:11px;line-height:1.35;color:var(--muted)}
+.push-home-strip button{flex:0 0 auto;padding:9px 11px;border:1px solid #354354;border-radius:8px;background:transparent;color:var(--accent);font-size:12px;white-space:nowrap}
+.push-settings-card{padding:13px;margin:14px 0}
+.push-settings-card h2{margin:0 0 7px;font-size:16px}
+.push-settings-card p{font-size:12px;line-height:1.45;margin:7px 0}
+.push-settings-card .push-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.push-settings-card .push-actions button{font-size:13px;padding:10px 12px;min-height:42px}
+.push-settings-card button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:420px){.push-home-strip{gap:7px;padding:10px}.push-home-copy small{max-width:210px}.push-home-strip button{padding:8px 9px}}
