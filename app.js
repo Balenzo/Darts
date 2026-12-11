@@ -26,18 +26,28 @@ async function renderADO(k){
 
 async function renderBoardAvailability(){
  const out=main.querySelector('#board-calendar');if(!out)return;
- const today=new Date();today.setHours(0,0,0,0);let selected=new Date(today),fixtures=[],reservations=[],pendingReservations=[],blackouts=[],bookingOpen=false,boardCalendarNeedsRefresh=false;
+ const today=new Date();today.setHours(0,0,0,0);let selected=new Date(today),fixtures=[],reservations=[],pendingReservations=[],blackouts=[],openingHours=[],bookingOpen=false,boardCalendarNeedsRefresh=false;
  const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  const parseADODate=v=>{if(!v)return null;const s=String(v);let m=s.match(/^(\d{2})-(\d{2})-(\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],+m[2]-1,+m[3]);return null;};
  const label=d=>new Intl.DateTimeFormat('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
  const dateTimeLabel=v=>new Intl.DateTimeFormat('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
- const slotHours=Array.from({length:18},(_,i)=>String((8+i)%24).padStart(2,'0')+':00');
  const localDatePlus=(d,days)=>{const x=new Date(d);x.setDate(x.getDate()+days);return x;};
+ const timeMinutes=value=>{const [h,m]=String(value||'00:00').slice(0,5).split(':').map(Number);return h*60+m;};
+ function visibleHoursFor(date){
+  const current=openingHours.find(x=>Number(x.day_of_week)===date.getDay());
+  if(!current?.is_open)return [];
+  const start=timeMinutes(current.opens_at),close=timeMinutes(current.closes_at),end=close>start?close:1440+close;
+  const result=[];
+  for(let m=start;m<end;m+=60){const offset=Math.floor(m/1440),minute=m%1440;result.push({label:`${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`,offset});}
+  return result;
+ }
  async function loadDay(){
   if(!sb||!(await isLoggedIn()))throw Error('Log in om je bordkalender te bekijken.');
   const from=localDatePlus(selected,-1),to=localDatePlus(selected,60);
-  const r=await sb.rpc('app_get_board_calendar',{p_from:dateKey(from),p_to:dateKey(to)});
+  const [r,hoursResult]=await Promise.all([sb.rpc('app_get_board_calendar',{p_from:dateKey(from),p_to:dateKey(to)}),sb.rpc('app_get_club_opening_hours')]);
   if(r.error)throw r.error;
+  if(hoursResult.error)throw hoursResult.error;
+  openingHours=hoursResult.data?.hours||[];
   reservations=r.data?.reservations||[];
   pendingReservations=r.data?.pending_reservations||[];
   blackouts=r.data?.blackouts||[];
@@ -59,7 +69,7 @@ async function renderBoardAvailability(){
  async function draw(){
   // Een ADO-refresh mag een open reservatievenster nooit overschrijven.
   if(bookingOpen)return;
-  const key=dateKey(selected),dayFixtures=fixtures.filter(f=>f.date&&dateKey(f.date)===key),dayBlackouts=blackouts.filter(f=>f.match_date===key),myPending=pendingReservations.slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at));
+  const key=dateKey(selected),dayFixtures=fixtures.filter(f=>f.date&&dateKey(f.date)===key),dayBlackouts=blackouts.filter(f=>f.match_date===key),myPending=pendingReservations.slice().sort((a,b)=>new Date(a.scheduled_at)-new Date(b.scheduled_at)),daySlots=visibleHoursFor(selected);
   const isAdmin=await isLoggedInAdmin();
   out.className='board-calendar';
   const pendingHtml=myPending.length?`<section class="board-proposals"><h3>Reservatie- en Challengevoorstellen</h3>${myPending.map(r=>{
@@ -72,26 +82,26 @@ async function renderBoardAvailability(){
     : `${r.can_respond?`<button type="button" class="auth-primary" data-reservation-accept="${esc(r.id)}">Goedkeuren</button><button type="button" class="auth-secondary" data-reservation-decline="${esc(r.id)}">Weigeren</button>`:''}${r.can_cancel?`<button type="button" class="auth-secondary" data-reservation-cancel="${esc(r.id)}">Voorstel intrekken</button>`:''}`;
    return `<article class="board-proposal"><div class="board-proposal-main"><b>${title}</b><span>Bord ${Number(r.board_number)} · ${dateTimeLabel(r.scheduled_at)} · ${Number(r.duration_minutes)} min</span><small>${typeLabel} · ${esc(other)}${isChallenge&&r.starting_score?` · ${esc(r.starting_score)} · Best of ${esc(r.best_of)}`:''}</small></div><div class="board-proposal-actions">${actions}</div></article>`;
   }).join('')}</section>`:`<p class="board-calendar-footnote">Geen openstaande reservatie- of Challengevoorstellen.</p>`;
-  out.innerHTML=`${pendingHtml}<div class="board-calendar-controls"><button type="button" id="board-prev" aria-label="Vorige dag">‹</button><label><span>Datum</span><input id="board-date" type="date" value="${key}"></label><button type="button" id="board-next" aria-label="Volgende dag">›</button></div><div class="board-day-title">${esc(label(selected))}</div><p class="board-calendar-hint">Tik op een uur of op een vrij vak om een wedstrijd te plannen.</p><div id="board-book-form" class="board-book-form" aria-live="polite"></div><div class="board-agenda"><div class="board-agenda-head"><span>UUR</span><b>BORD 1</b><b>BORD 2</b></div>${slotHours.map(hour=>{
-   const rowTime=new Date(`${key}T${hour}:00`);
+  out.innerHTML=`${pendingHtml}<div class="board-calendar-controls"><button type="button" id="board-prev" aria-label="Vorige dag">‹</button><label><span>Datum</span><input id="board-date" type="date" value="${key}"></label><button type="button" id="board-next" aria-label="Volgende dag">›</button></div><div class="board-day-title">${esc(label(selected))}</div><p class="board-calendar-hint">Tik op een uur of op een vrij vak om een wedstrijd te plannen.</p><div id="board-book-form" class="board-book-form" aria-live="polite"></div>${daySlots.length ? `<div class="board-agenda"><div class="board-agenda-head"><span>UUR</span><b>BORD 1</b><b>BORD 2</b></div>${daySlots.map(slot=>{
+   const hour=slot.label,slotDate=localDatePlus(selected,slot.offset),rowTime=new Date(`${dateKey(slotDate)}T${hour}:00`);
    const blockingFixture=fixtures.find(f=>{if(!f.date)return false;const start=new Date(`${dateKey(f.date)}T20:00`),end=new Date(start);end.setDate(end.getDate()+1);end.setHours(1,0,0,0);return rowTime>=start&&rowTime<end;});
    const blockingManual=blackouts.find(b=>{const start=new Date(`${b.match_date}T20:00`),end=new Date(start);end.setDate(end.getDate()+1);end.setHours(1,0,0,0);return rowTime>=start&&rowTime<end;});
    const isBlocked=!!(blockingFixture||blockingManual);
-   return `<div class="board-agenda-row"><button type="button" class="board-agenda-hour" data-select-hour="${hour}" aria-label="Kies een dartbord om ${hour}">${hour}</button>${[1,2].map(board=>{
+   return `<div class="board-agenda-row"><button type="button" class="board-agenda-hour" data-select-hour="${hour}" data-slot-offset="${slot.offset}" aria-label="Kies een dartbord om ${hour}">${hour}</button>${[1,2].map(board=>{
     const booking=reservationAt(board,rowTime),proposal=pendingAt(board,rowTime);
     const isStart=booking&&Math.abs(new Date(booking.scheduled_at).getTime()-rowTime.getTime())<60000;
     const proposalStart=proposal&&Math.abs(new Date(proposal.scheduled_at).getTime()-rowTime.getTime())<60000;
-    const unavailable=isBlocked||!!booking||!!proposal||hour==='01:00';
+    const unavailable=isBlocked||!!booking||!!proposal;
     const title=booking?`${esc(booking.player1_name)} – ${esc(booking.player2_name)}`:proposal?`${esc(proposal.player1_name)} – ${esc(proposal.player2_name)}`:'';
     const sub=booking?(isStart?(booking.competition==='league'?'Bal Enzo League':'Challenge')+' · Definitief':'Gereserveerd'):proposal?(proposal.request_type==='challenge'?'Nieuwe Challenge · Wacht op akkoord':proposalStart?'Wacht op akkoord':'Voorstel'):'';
-    return `<button type="button" class="board-agenda-cell ${isBlocked?'occupied':''} ${booking?'booked':''} ${proposal?'pending':''} ${unavailable?'':'available'}" ${unavailable?'disabled':`data-book-board="${board}" data-book-hour="${hour}" aria-label="Reserveer Bord ${board} om ${hour}" title="Reserveer Bord ${board} om ${hour}"`}>${isBlocked?`<b>${esc(blockingFixture?.club||blockingManual?.club_name||'Thuismatch')}</b><small>Beide borden geblokkeerd</small>`:booking||proposal?`<b>${title||'Bezet'}</b><small>${esc(sub)}</small>`:'<span class="board-free-label">Vrij +</span>'}</button>`;
+    return `<button type="button" class="board-agenda-cell ${isBlocked?'occupied':''} ${booking?'booked':''} ${proposal?'pending':''} ${unavailable?'':'available'}" ${unavailable?'disabled':`data-book-board="${board}" data-book-hour="${hour}" data-book-offset="${slot.offset}" aria-label="Reserveer Bord ${board} om ${hour}" title="Reserveer Bord ${board} om ${hour}"`}>${isBlocked?`<b>${esc(blockingFixture?.club||blockingManual?.club_name||'Thuismatch')}</b><small>Beide borden geblokkeerd</small>`:booking||proposal?`<b>${title||'Bezet'}</b><small>${esc(sub)}</small>`:'<span class="board-free-label">Vrij +</span>'}</button>`;
    }).join('')}</div>`;
-  }).join('')}</div>${dayFixtures.length||dayBlackouts.length?`<p class="board-calendar-footnote">Thuismatchblokkeringen voor deze datum: ${[...dayFixtures.map(f=>esc(f.club)+' – '+esc(f.opponent||'tegenstander onbekend')),...dayBlackouts.map(f=>esc(f.club_name)+' – '+esc(f.opponent_name))].join('; ')}. Beide borden zijn van 20:00 tot 01:00 geblokkeerd.</p>`:'<p class="board-calendar-footnote">Vrije tijdstippen blijven leeg. Selecteer een leeg uur om een wedstrijd voor te stellen. De reservatie wordt pas definitief na akkoord van beide spelers.</p>'}${isAdmin?`<details class="board-admin-block"><summary>Thuismatch handmatig blokkeren</summary><form id="board-blackout-form"><label>Club<select name="club"><option>Bull-Enzo</option><option>Barbruurs</option></select></label><label>Tegenstander<input name="opponent" required maxlength="120"></label><label>Reeks<input name="division" maxlength="80"></label><button class="auth-primary">Blokkering toevoegen</button><p class="auth-message"></p></form></details>`:''}`;
+  }).join('')}</div>` : `<div class="board-calendar-closed notice">Bal Enzo is op deze dag gesloten volgens de ingestelde openingsuren.</div>`}${dayFixtures.length||dayBlackouts.length?`<p class="board-calendar-footnote">Thuismatchblokkeringen voor deze datum: ${[...dayFixtures.map(f=>esc(f.club)+' – '+esc(f.opponent||'tegenstander onbekend')),...dayBlackouts.map(f=>esc(f.club_name)+' – '+esc(f.opponent_name))].join('; ')}. Beide borden zijn van 20:00 tot 01:00 geblokkeerd.</p>`:'<p class="board-calendar-footnote">Vrije tijdstippen blijven leeg. Selecteer een leeg uur om een wedstrijd voor te stellen. De reservatie wordt pas definitief na akkoord van beide spelers.</p>'}${isAdmin?`<details class="board-admin-block"><summary>Thuismatch handmatig blokkeren</summary><form id="board-blackout-form"><label>Club<select name="club"><option>Bull-Enzo</option><option>Barbruurs</option></select></label><label>Tegenstander<input name="opponent" required maxlength="120"></label><label>Reeks<input name="division" maxlength="80"></label><button class="auth-primary">Blokkering toevoegen</button><p class="auth-message"></p></form></details>`:''}`;
   out.querySelector('#board-prev').onclick=async()=>{selected.setDate(selected.getDate()-1);await refreshCalendar();};
   out.querySelector('#board-next').onclick=async()=>{selected.setDate(selected.getDate()+1);await refreshCalendar();};
   out.querySelector('#board-date').onchange=async e=>{if(e.target.value){const [y,m,d]=e.target.value.split('-').map(Number);selected=new Date(y,m-1,d);await refreshCalendar();}};
-  out.querySelectorAll('[data-book-board]').forEach(b=>b.onclick=()=>openBooking(Number(b.dataset.bookBoard),b.dataset.bookHour,[Number(b.dataset.bookBoard)]));
-  out.querySelectorAll('[data-select-hour]').forEach(b=>b.onclick=()=>chooseBoardForHour(b.dataset.selectHour));
+  out.querySelectorAll('[data-book-board]').forEach(b=>b.onclick=()=>openBooking(Number(b.dataset.bookBoard),b.dataset.bookHour,[Number(b.dataset.bookBoard)],Number(b.dataset.bookOffset||0)));
+  out.querySelectorAll('[data-select-hour]').forEach(b=>b.onclick=()=>chooseBoardForHour(b.dataset.selectHour,Number(b.dataset.slotOffset||0)));
   out.querySelectorAll('[data-reservation-accept]').forEach(b=>b.onclick=()=>respondReservation(b.dataset.reservationAccept,true));
   out.querySelectorAll('[data-reservation-decline]').forEach(b=>b.onclick=()=>respondReservation(b.dataset.reservationDecline,false));
   out.querySelectorAll('[data-reservation-cancel]').forEach(b=>b.onclick=()=>cancelReservation(b.dataset.reservationCancel));
@@ -99,11 +109,11 @@ async function renderBoardAvailability(){
   out.querySelectorAll('[data-calendar-challenge-cancel]').forEach(b=>b.onclick=()=>cancelChallengeCalendar(b.dataset.calendarChallengeCancel));
   const blackoutForm=out.querySelector('#board-blackout-form');if(blackoutForm)blackoutForm.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(blackoutForm));const r=await sb.from('board_blackouts').insert({match_date:key,club_name:v.club,opponent_name:v.opponent,division:v.division||null,created_by:(await sb.auth.getUser()).data.user.id});const msg=blackoutForm.querySelector('.auth-message');if(r.error)msg.textContent=r.error.message;else{await refreshCalendar();}};
  }
- function chooseBoardForHour(hour){
-  const hourButton=[...out.querySelectorAll('[data-select-hour]')].find(x=>x.dataset.selectHour===hour);
+ function chooseBoardForHour(hour,slotOffset=0){
+  const hourButton=[...out.querySelectorAll('[data-select-hour]')].find(x=>x.dataset.selectHour===hour&&Number(x.dataset.slotOffset||0)===slotOffset);
   const row=hourButton?.closest('.board-agenda-row');
   const available=[...(row?.querySelectorAll('[data-book-board]')||[])].map(cell=>Number(cell.dataset.bookBoard));
-  openBooking(null,hour,available);
+  openBooking(null,hour,available,slotOffset);
  }
  function closeBooking(){bookingOpen=false;const box=out.querySelector('#board-book-form');if(box)box.replaceChildren();if(boardCalendarNeedsRefresh){boardCalendarNeedsRefresh=false;refreshCalendar();}}
  async function refreshCalendar(){bookingOpen=false;boardCalendarNeedsRefresh=false;try{await loadDay();await draw();}catch(e){out.insertAdjacentHTML('afterbegin',`<p class="notice">${esc(e.message||e)}</p>`);}}
@@ -129,11 +139,12 @@ async function renderBoardAvailability(){
   if(!confirm('Wil je deze Challenge en het bijbehorende reservatievoorstel intrekken?'))return;
   try{const r=await sb.rpc('cancel_challenge',{p_challenge_id:id});if(r.error)throw r.error;await refreshCalendar();}catch(e){alert(e.message||String(e));}
  }
- async function openBooking(board,hour,availableBoards=null){
+ async function openBooking(board,hour,availableBoards=null,slotOffset=0){
   const box=out.querySelector('#board-book-form');if(!box)return;
   bookingOpen=true;
   const options=availableBoards|| (board?[Number(board)]:[]);
-  const localDate=dateKey(selected);
+  const appointmentDate=localDatePlus(selected,slotOffset);
+  const localDate=dateKey(appointmentDate);
   const local=new Date(`${localDate}T${hour}:00`);
   const scheduledAt=local.toISOString();
   const initialBoard=board|| (options.length===1?options[0]:null);
@@ -346,7 +357,7 @@ else{body=`<p>${esc(d.dateLabel)}</p><div class="match-total">${d.teams.map(t=>t
 out.innerHTML=`<h1 class="${own(d.name)}">${esc(d.name)}</h1><p>Seizoen ${esc(season)}</p>${tabs.length?`<div class="ado-tabs">${tabs.map(([k,n])=>`<button data-detail-tab="${k}" class="${tab===k?'selected':''}">${n}</button>`).join('')}</div>`:''}${body}<p>Bron: ADO / Teambeheer</p>`;out.querySelectorAll('[data-detail-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.detailTab;paint()});const f=out.querySelector('#competition-filter');if(f){f.value=filter;f.onchange=()=>{filter=f.value;paint()}}}paint()}catch(e){if(out.isConnected)out.textContent=e.message}}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="button"][data-go]')){e.preventDefault();go(e.target.dataset.go)}});
 
-render();if('serviceWorker'in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js?v=7.10.16',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(console.warn);}
+render();
 
 async function renderMessages(){
  const section=main.querySelector('.content');if(!section||!sb)return;

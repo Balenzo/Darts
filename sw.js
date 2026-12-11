@@ -1,26 +1,121 @@
-const CACHE='balenzo-darts-v7.10.16';const FILES=['./','./index.html','./style.css','./app.js','./auth.js','./push-config.js','./notifications.js','./manifest.json','./tablet.html','./tablet.css','./tablet.js','./tablet-manifest.json','./hero.jpg','./logo.png','./clubpagina.jpg','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./admin.html','./admin.js','./admin.css'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('balenzo-darts-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request).then(r=>r||Response.error())))});
-self.addEventListener('push',event=>{
- let payload={};
- try{payload=event.data?event.data.json():{};}catch{payload={body:event.data?.text?.()||''};}
- const route=typeof payload.route==='string'&&/^#[a-zA-Z0-9/_-]*$/.test(payload.route)?payload.route:'#home';
- const title=String(payload.title||'Bal Enzo Darts').slice(0,120);
- const options={
-  body:String(payload.body||'Er is een nieuwe update in Bal Enzo Darts.').slice(0,500),
-  icon:'./icon-192.png',badge:'./icon-192.png',
-  tag:String(payload.tag||'bal-enzo-darts').slice(0,120),
-  data:{route}
- };
- event.waitUntil(self.registration.showNotification(title,options));
+const APP_VERSION = '7.10.18';
+const CACHE_PREFIX = 'balenzo-darts-';
+const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
+const PRECACHE = [
+  './',
+  './index.html',
+  './style.css?v=7.10.18',
+  './app.js?v=7.10.18',
+  './auth.js?v=7.10.18',
+  './push-config.js?v=7.10.18',
+  './notifications.js?v=7.10.18',
+  './manifest.json',
+  './tablet.html',
+  './tablet.css?v=7.10.18',
+  './tablet.js?v=7.10.18',
+  './tablet-manifest.json',
+  './hero.jpg',
+  './logo.png',
+  './clubpagina.jpg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './admin.html',
+  './admin.js?v=7.10.18',
+  './admin.css?v=7.10.18'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Bypass the browser's HTTP cache while precaching the new release.
+    for (const asset of PRECACHE) {
+      const request = new Request(asset, { cache: 'reload' });
+      const response = await fetch(request);
+      if (!response.ok) throw new Error(`Precache failed (${response.status}): ${asset}`);
+      await cache.put(request, response);
+    }
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('notificationclick',event=>{
- event.notification.close();
- const route=typeof event.notification.data?.route==='string'&&/^#[a-zA-Z0-9/_-]*$/.test(event.notification.data.route)?event.notification.data.route:'#home';
- event.waitUntil((async()=>{
-  const target=new URL(self.registration.scope);target.hash=route.slice(1);
-  const scopePath=new URL(self.registration.scope).pathname;
-  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  const client=windows.find(c=>{try{const u=new URL(c.url);return u.origin===target.origin&&u.pathname.startsWith(scopePath);}catch{return false;}});
-  if(client){try{await client.navigate(target.href);}catch{}return client.focus();}
-  return self.clients.openWindow(target.href);
- })());
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  // Leave browser navigation and fresh app assets network-first. The reload cache
+  // mode bypasses stale HTTP-cache entries served by the browser or hosting layer.
+  event.respondWith((async () => {
+    try {
+      const freshRequest = new Request(request, { cache: 'reload' });
+      const response = await fetch(freshRequest);
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (error) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      // Query-string cache busting may differ between the online/offline request.
+      const noQuery = new URL(request.url);
+      noQuery.search = '';
+      const fallback = await caches.match(noQuery.href);
+      return fallback || Response.error();
+    }
+  })());
+});
+
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch { payload = { body: event.data?.text?.() || '' }; }
+  const route = typeof payload.route === 'string' && /^#[a-zA-Z0-9/_-]*$/.test(payload.route) ? payload.route : '#home';
+  const title = String(payload.title || 'Bal Enzo Darts').slice(0, 120);
+  const options = {
+    body: String(payload.body || 'Er is een nieuwe update in Bal Enzo Darts.').slice(0, 500),
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: String(payload.tag || 'bal-enzo-darts').slice(0, 120),
+    data: { route }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const route = typeof event.notification.data?.route === 'string' && /^#[a-zA-Z0-9/_-]*$/.test(event.notification.data.route)
+    ? event.notification.data.route : '#home';
+  event.waitUntil((async () => {
+    const target = new URL(self.registration.scope);
+    target.hash = route.slice(1);
+    const scopePath = new URL(self.registration.scope).pathname;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const client = windows.find(item => {
+      try {
+        const current = new URL(item.url);
+        return current.origin === target.origin && current.pathname.startsWith(scopePath);
+      } catch { return false; }
+    });
+    if (client) {
+      try { await client.navigate(target.href); } catch {}
+      return client.focus();
+    }
+    return self.clients.openWindow(target.href);
+  })());
 });

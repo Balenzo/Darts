@@ -296,3 +296,5 @@ html{touch-action:manipulation}
 .push-settings-card .push-actions button{font-size:13px;padding:10px 12px;min-height:42px}
 .push-settings-card button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:420px){.push-home-strip{gap:7px;padding:10px}.push-home-copy small{max-width:210px}.push-home-strip button{padding:8px 9px}}
+
+.board-calendar-closed{margin-top:12px;padding:18px;text-align:center;border:1px dashed #53677d;border-radius:12px;color:#a8bacd}

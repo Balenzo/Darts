@@ -62,8 +62,7 @@
     let enabled = false;
     try {
       // A force-updated service worker prevents an older cached app shell from hiding the VAPID key.
-      registration = await navigator.serviceWorker.register('./sw.js?v=7.10.16', { updateViaCache: 'none' });
-      await registration.update().catch(() => {});
+      if (window.__BALENZO_SW_READY__) await window.__BALENZO_SW_READY__;
       registration = await navigator.serviceWorker.ready;
       subscription = await registration.pushManager.getSubscription();
       if (subscription) {
