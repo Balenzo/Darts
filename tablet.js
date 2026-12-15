@@ -20,9 +20,14 @@ function canRefreshTabletHome(){
     !match && !cricket && !localFree &&
     Date.now()-lastTabletInteraction>=60000;
 }
+const ACTIVE_MATCH_STATUSES = new Set(['awaiting_start_confirmation','pending_start_confirmation','in_progress','paused','awaiting_result_confirmation']);
+function isActiveMatchState(value){return ACTIVE_MATCH_STATUSES.has(String(value?.status||''));}
+function isChallengeMatch(value){return String(value?.competition||value?.competition_type||'').toLowerCase()==='challenge';}
 function home(){
 match=null;
-const activeActions=activeMatchId?`<button class="home-tool" id="resume-match" aria-label="Verder met actieve wedstrijd" title="Verder met actieve wedstrijd">▶</button>${activeMatchInfo?.competition==='challenge'?'<button class="home-tool challenge-reset-tool" id="reset-challenge" aria-label="Reset actieve Challenge Match" title="Reset actieve Challenge Match">Reset</button>':''}`:'';
+const canResume=!!activeMatchId&&['in_progress','paused','awaiting_result_confirmation'].includes(String(activeMatchInfo?.status||''));
+const canReset=!!activeMatchId&&isChallengeMatch(activeMatchInfo)&&isActiveMatchState(activeMatchInfo);
+const activeActions=`${canResume?'<button class="home-tool resume-match-tool" id="resume-match" aria-label="Hervat actieve wedstrijd" title="Hervat actieve wedstrijd">Hervat</button>':''}${canReset?'<button class="home-tool challenge-reset-tool" id="reset-challenge" aria-label="Reset actieve Challenge Match" title="Reset actieve Challenge Match">Reset</button>':''}`;
 const action=`${activeActions}<button class="home-tool" id="refresh" aria-label="Verversen" title="Verversen">⟳</button><button class="smallbtn admin-exit" id="manage-exit">Beheer · Uitgang</button>`;
 shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
 <section class="home-screen-content">
@@ -62,7 +67,7 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
 </section><div class="status"></div>`);
 $('.screen').classList.add('home-screen');
 if(window.QRCode)new QRCode($('#qr'),{text:APP_URL,width:240,height:240,colorDark:'#08090b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId){$('#resume-match')?.addEventListener('click',()=>openMatch(activeMatchId));$('#reset-challenge')?.addEventListener('click',resetActiveChallenge);}
+$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId){$('#resume-match')?.addEventListener('click',resumeActiveMatch);$('#reset-challenge')?.addEventListener('click',resetActiveChallenge);}
 }
 function showTabletTeaser(kind){
  const info={
@@ -85,7 +90,7 @@ function createOnsiteChallenge(){
  if(!opts){alert('Er zijn geen beschikbare clubspelers met een persoonlijke PIN.');return;}
  const d=modal(`<h2>Nieuwe challenge ter plekke</h2><div class="field"><label>Speler 1</label><select id="p1">${opts}</select></div><div class="field"><label>Speler 2</label><select id="p2">${opts}</select></div><div class="field"><label>Startscore</label><select id="start"><option>501</option><option>301</option><option>701</option></select></div><div class="field"><label>Best of</label><select id="best"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="9">9</option><option value="11">11</option><option value="13">13</option><option value="15">15</option><option value="17">17</option></select></div><div class="field"><label><input type="checkbox" id="double" checked style="width:auto;min-height:auto"> Double out</label></div><p class="notice">Beide spelers moeten een profiel en persoonlijke PIN hebben. De wedstrijd wordt automatisch aan hun statistieken gekoppeld.</p><div class="actions"><button id="cancel">Annuleren</button><button id="start-match">Start challenge</button></div>`);
  d.querySelector('#cancel').onclick=()=>d.remove();
- d.querySelector('#start-match').onclick=async()=>{const p1=d.querySelector('#p1').value,p2=d.querySelector('#p2').value;if(!p1||!p2||p1===p2){alert('Kies twee verschillende spelers.');return;}const b=d.querySelector('#start-match');b.disabled=true;try{const r=await rpc('create_board_challenge_match',{p_device_token:token,p_player1_id:p1,p_player2_id:p2,p_starting_score:Number(d.querySelector('#start').value),p_best_of:Number(d.querySelector('#best').value),p_double_out:d.querySelector('#double').checked,p_starting_side:1});d.remove();await openMatch(r.match_id,r);}catch(e){b.disabled=false;alert(e.message||'Challenge kon niet gestart worden.');}};
+ d.querySelector('#start-match').onclick=async()=>{const p1=d.querySelector('#p1').value,p2=d.querySelector('#p2').value;if(!p1||!p2||p1===p2){alert('Kies twee verschillende spelers.');return;}const b=d.querySelector('#start-match');b.disabled=true;try{const r=await rpc('create_board_challenge_match',{p_device_token:token,p_player1_id:p1,p_player2_id:p2,p_starting_score:Number(d.querySelector('#start').value),p_best_of:Number(d.querySelector('#best').value),p_double_out:d.querySelector('#double').checked,p_starting_side:1});activeMatchId=r.match_id;activeMatchInfo={...r,competition:'challenge'};d.remove();await openMatch(r.match_id,r);}catch(e){b.disabled=false;alert(e.message||'Challenge kon niet gestart worden.');}};
 }
 function choosePlayers(training,mode='practice'){
  const isFree=!training;
@@ -118,34 +123,209 @@ function renderCricket(){if(!cricket)return;const s=cricket.side-1;const marks=t
  document.querySelectorAll('[data-mult]').forEach(b=>b.onclick=()=>{cricketMultiplier=Number(b.dataset.mult);renderCricket();});document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>cricketHit(b.dataset.target,cricketMultiplier));
 }
 function startLocalFree(names,starting,best,doubleOut){localFree={names:[...names],scores:names.map(()=>starting),legs:names.map(()=>0),starting,best,doubleOut,side:0,darts:0,finished:false,winner:-1,legWinner:-1};localFreeHistory=[];match=null;entry='';manualBust=false;dartsThrown=3;renderLocalFree();}
-function renderLocalFree(){if(!localFree)return;const g=localFree,n=g.names.length;const cards=g.names.map((name,i)=>`<div class="score-card ${g.side===i?'active':''}" style="font-size:clamp(34px,${n===4?'8':'12'}vh,${n===4?'90':'150'}px)"><b style="display:block;font-size:clamp(12px,1.7vh,20px);color:#fff;margin-bottom:8px">${esc(name)}</b><span>${g.scores[i]}</span><small style="font-size:clamp(10px,1.5vh,17px);color:#ffd21c">Legs ${g.legs[i]}</small></div>`).join('');shell(`${top('Vrij spelen','<button class="smallbtn" id="local-exit">Stoppen</button>')}<div class="score-head" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${g.names.map((name,i)=>`<div class="player-head" style="font-size:clamp(12px,1.7vh,20px);border-bottom:${g.side===i?'3px solid #ff8a16':'3px solid transparent'}">${esc(name)}${g.side===i?' · AAN BEURT':''}</div>`).join('')}</div><div class="legs" style="grid-template-columns:repeat(${n},1fr)">${g.legs.map((v,i)=>`<div>${esc(g.names[i])}<br><b>${v}</b></div>`).join('')}</div><div class="scores" style="grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px">${cards}</div><div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="local-undo" aria-label="Ongedaan maken" ${localFreeHistory.length?'':'disabled'}>↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="local-darts">${dartsThrown} darts</button><button id="local-bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="local-attempts">Dubbel pogingen: ${checkoutAttempts}</button><button id="local-next" disabled>Volgende speler</button><button id="local-new">Nieuw spel</button><button id="local-home">Startscherm</button></div></div><div class="status">${g.finished?`🏆 ${esc(g.names[g.winner])} wint de wedstrijd!`:g.legWinner>=0?`${esc(g.names[g.legWinner])} wint deze leg.`:`Beurt ${Math.floor(g.darts/3)+1} · ${g.darts}/3 darts`}</div>`);document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>localKey(b.dataset.key));$('#local-undo').onclick=undoLocalFree;$('#local-darts').onclick=()=>{dartsThrown=dartsThrown%3+1;renderLocalFree();};$('#local-bust').onclick=()=>{manualBust=!manualBust;renderLocalFree();};$('#local-attempts').onclick=()=>{checkoutAttempts=checkoutAttempts==='Auto'?'0':String((Number(checkoutAttempts)+1)%4);renderLocalFree();};$('#local-next').onclick=()=>{if(g.finished)return;g.side=(g.side+1)%n;g.darts=0;entry='';manualBust=false;renderLocalFree();};$('#local-new').onclick=()=>{if(confirm('Nieuwe wedstrijd starten?'))startLocalFree([...g.names],g.starting,g.best,g.doubleOut);};$('#local-home').onclick=()=>{localFree=null;home();};$('#local-exit').onclick=()=>{if(confirm('Vrij spel beëindigen?')){localFree=null;home();}};}
+function renderLocalFree(){if(!localFree)return;const g=localFree,n=g.names.length;const cards=g.names.map((name,i)=>`<div class="score-card ${g.side===i?'active':''}" style="font-size:clamp(34px,${n===4?'8':'12'}vh,${n===4?'90':'150'}px)"><b style="display:block;font-size:clamp(12px,1.7vh,20px);color:#fff;margin-bottom:8px">${esc(name)}</b><span>${g.scores[i]}</span><small style="font-size:clamp(10px,1.5vh,17px);color:#ffd21c">Legs ${g.legs[i]}</small></div>`).join('');shell(`${top('Vrij spelen','<button class="smallbtn" id="local-exit">Stoppen</button>')}<div class="score-head" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${g.names.map((name,i)=>`<div class="player-head" style="font-size:clamp(12px,1.7vh,20px);border-bottom:${g.side===i?'3px solid #ff8a16':'3px solid transparent'}">${esc(name)}${g.side===i?' · AAN BEURT':''}</div>`).join('')}</div><div class="legs" style="grid-template-columns:repeat(${n},1fr)">${g.legs.map((v,i)=>`<div>${esc(g.names[i])}<br><b>${v}</b></div>`).join('')}</div><div class="scores" style="grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px">${cards}</div>${n===2?checkoutPanelMarkup(g.scores[g.side],g.doubleOut):''}<div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="local-undo" aria-label="Ongedaan maken" ${localFreeHistory.length?'':'disabled'}>↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="local-darts">${dartsThrown} darts</button><button id="local-bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="local-attempts">Dubbel pogingen: ${checkoutAttempts}</button><button id="local-next" disabled>Volgende speler</button><button id="local-new">Nieuw spel</button><button id="local-home">Startscherm</button></div></div><div class="status">${g.finished?`🏆 ${esc(g.names[g.winner])} wint de wedstrijd!`:g.legWinner>=0?`${esc(g.names[g.legWinner])} wint deze leg.`:`Beurt ${Math.floor(g.darts/3)+1} · ${g.darts}/3 darts`}</div>`);document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>localKey(b.dataset.key));$('#local-undo').onclick=undoLocalFree;$('#local-darts').onclick=()=>{dartsThrown=dartsThrown%3+1;renderLocalFree();};$('#local-bust').onclick=()=>{manualBust=!manualBust;renderLocalFree();};$('#local-attempts').onclick=()=>{checkoutAttempts=checkoutAttempts==='Auto'?'0':String((Number(checkoutAttempts)+1)%4);renderLocalFree();};$('#local-next').onclick=()=>{if(g.finished)return;g.side=(g.side+1)%n;g.darts=0;entry='';manualBust=false;renderLocalFree();};$('#local-new').onclick=()=>{if(confirm('Nieuwe wedstrijd starten?'))startLocalFree([...g.names],g.starting,g.best,g.doubleOut);};$('#local-home').onclick=()=>{localFree=null;home();};$('#local-exit').onclick=()=>{if(confirm('Vrij spel beëindigen?')){localFree=null;home();}};}
 function localKey(k){if(k==='C'){entry='';manualBust=false;}else if(k==='OK'){submitLocalFree();return;}else if(entry.length<3)entry+=k;const el=$('#entry');if(el)el.textContent=entry||'Voer score in';}
-function submitLocalFree(){const g=localFree;if(!g||!entry)return;const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}localFreeHistory.push(JSON.stringify(g));const i=g.side,remain=g.scores[i],next=remain-score;const bust=manualBust||next<0||(g.doubleOut&&next===1)||(g.doubleOut&&next===0&&checkoutAttempts==='0'); if(!bust){g.scores[i]=next;}g.darts+=dartsThrown;entry='';manualBust=false;checkoutAttempts='Auto';g.legWinner=-1;if(g.scores[i]===0&&!bust){g.legs[i]++;g.legWinner=i;if(g.legs[i]>=Math.ceil(g.best/2)){g.finished=true;g.winner=i;}else{g.scores=g.names.map(()=>g.starting);g.side=(i+1)%g.names.length;g.darts=0;}}else if(g.darts>=3){g.side=(i+1)%g.names.length;g.darts=0;}renderLocalFree();if(bust)status('Bust – score blijft behouden.');}
+function showLocalFreeSummary(game){
+  const winnerName=game.names[game.winner]||'Onbekend';
+  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">Vrij spelen · ${Number(game.starting)} · Best of ${Number(game.best)}</p><div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div><div class="summary-score">${game.names.map((name,i)=>`<div><b>${esc(name)}</b><strong>${Number(game.legs[i]||0)}</strong><small>Legs gewonnen</small></div>`).join('')}</div><p class="summary-footnote">Deze lokale meer-spelerwedstrijd bewaart geen persoonlijke statistieken.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
+  d.querySelector('#summary-home').onclick=()=>{d.remove();localFree=null;home();};
+}
+function submitLocalFree(){const g=localFree;if(!g||!entry)return;const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}localFreeHistory.push(JSON.stringify(g));const i=g.side,remain=g.scores[i],next=remain-score;const bust=manualBust||next<0||(g.doubleOut&&next===1)||(g.doubleOut&&next===0&&checkoutAttempts==='0'); if(!bust){g.scores[i]=next;}g.darts+=dartsThrown;entry='';manualBust=false;checkoutAttempts='Auto';g.legWinner=-1;if(g.scores[i]===0&&!bust){g.legs[i]++;g.legWinner=i;if(g.legs[i]>=Math.ceil(g.best/2)){g.finished=true;g.winner=i;}else{g.scores=g.names.map(()=>g.starting);g.side=(i+1)%g.names.length;g.darts=0;}}else if(g.darts>=3){g.side=(i+1)%g.names.length;g.darts=0;}renderLocalFree();if(bust)status('Bust – score blijft behouden.');else if(g.finished)showLocalFreeSummary(g);}
 function undoLocalFree(){if(!localFreeHistory.length)return;localFree=JSON.parse(localFreeHistory.pop());entry='';manualBust=false;renderLocalFree();}
 function playerOptions(){return players.filter(p=>p.available!==false&&p.has_pin!==false).map(p=>`<option value="${esc(p.player_id||p.id)}">${esc(p.display_name||p.player_name||[p.first_name,p.last_name].filter(Boolean).join(' '))}</option>`).join('');}
-async function loadHome(){try{const d=await rpc('app_get_tablet_home',{p_device_token:token});board=d.board||board;matches=Array.isArray(d.matches)?d.matches:(d.matches?.matches||[]);players=Array.isArray(d.players)?d.players:(d.players?.players||[]);activeMatchId=board?.current_match?.match_id||null;activeMatchInfo=board?.current_match||null;if(activeMatchId){try{const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:activeMatchId});activeMatchInfo=state.match||state||activeMatchInfo;}catch(_){}}home();}catch(e){status(e.message);}}
-async function resetActiveChallenge(){if(!activeMatchId||activeMatchInfo?.competition!=='challenge')return;if(!confirm('Deze actieve Challenge Match beëindigen? Er wordt geen uitslag verwerkt. De Challenge wordt geannuleerd en het dartbord komt opnieuw vrij.'))return;const b=$('#reset-challenge');if(b)b.disabled=true;try{const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:activeMatchId});const fresh=state.match||state;if(fresh.competition!=='challenge')throw Error('Alleen een actieve Challenge Match kan via deze resetknop worden beëindigd.');await rpc('reset_board_challenge',{p_device_token:token,p_match_id:activeMatchId,p_expected_revision:Number(fresh.revision||activeMatchInfo.revision||0)});activeMatchId=null;activeMatchInfo=null;entry='';manualBust=false;checkoutAttempts='Auto';await loadHome();}catch(e){if(b)b.disabled=false;alert(e.message||'Challenge resetten is niet gelukt.');}}
+async function loadHome(){
+  try{
+    const d=await rpc('app_get_tablet_home',{p_device_token:token});
+    board=d.board||board;
+    matches=Array.isArray(d.matches)?d.matches:(d.matches?.matches||[]);
+    players=Array.isArray(d.players)?d.players:(d.players?.players||[]);
+    // Validate both the server's current-board pointer and the last known match.
+    // Some home payloads omit a match that is still awaiting the two PINs; keeping
+    // the previous ID lets the Challenge-only Reset remain available after Cancel.
+    const candidate=board?.current_match||null;
+    const candidateId=candidate?.match_id||candidate?.id||null;
+    const previousId=activeMatchId;
+    const previousInfo=activeMatchInfo;
+    const checkIds=[...new Set([candidateId,previousId].filter(Boolean))];
+    activeMatchId=null;activeMatchInfo=null;
+    for(const id of checkIds){
+      try{
+        const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});
+        const fresh=state.match||state;
+        if(isActiveMatchState(fresh)){
+          activeMatchId=id;
+          activeMatchInfo={...(id===candidateId?candidate||{}:{}),...(id===previousId?previousInfo||{}:{}),...fresh};
+          break;
+        }
+      }catch(_){/* Oude of niet meer actieve verwijzing negeren. */}
+    }
+    home();
+  }catch(e){status(e.message);}
+}
+async function resumeActiveMatch(){
+  if(!activeMatchId)return;
+  try{
+    const id=activeMatchId;
+    const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});
+    const fresh=state.match||state;
+    if(!isActiveMatchState(fresh)){
+      activeMatchId=null;activeMatchInfo=null;
+      await loadHome();
+      return;
+    }
+    await openMatch(id,state);
+  }catch(e){activeMatchId=null;activeMatchInfo=null;await loadHome();alert(e.message||'Er is geen actieve wedstrijd om te hervatten.');}
+}
+async function resetActiveChallenge(){
+  if(!activeMatchId||!isChallengeMatch(activeMatchInfo)||!isActiveMatchState(activeMatchInfo))return;
+  if(!confirm('Deze actieve Challenge Match beëindigen? Er wordt geen uitslag verwerkt. De Challenge wordt geannuleerd en het dartbord komt opnieuw vrij.'))return;
+  const b=$('#reset-challenge');if(b)b.disabled=true;
+  try{
+    const id=activeMatchId;
+    const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});
+    const fresh=state.match||state;
+    if(!isChallengeMatch(fresh)||!isActiveMatchState(fresh))throw Error('Alleen een actieve Challenge Match kan via deze resetknop worden beëindigd.');
+    await rpc('reset_board_challenge',{p_device_token:token,p_match_id:id,p_expected_revision:Number(fresh.revision??state.revision??activeMatchInfo.revision??0)});
+    activeMatchId=null;activeMatchInfo=null;entry='';manualBust=false;checkoutAttempts='Auto';
+    await loadHome();
+  }catch(e){if(b)b.disabled=false;alert(e.message||'Challenge resetten is niet gelukt.');}
+}
 async function reserveMatch(id){try{await rpc('reserve_board_match',{p_device_token:token,p_match_id:id});await openMatch(id);}catch(e){alert(e.message);}}
-async function openMatch(id,initial){try{const d=initial?.match_id?await rpc('get_board_match_state',{p_device_token:token,p_match_id:id}):initial||await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});match=d.match||d;revision=Number(match.revision||d.revision||0);if(['awaiting_start_confirmation','pending_start_confirmation'].includes(match.status)){await startConfirm();return;}renderScore();}catch(e){alert(e.message);home();}}
+async function openMatch(id,initial){try{const d=initial?.match_id?await rpc('get_board_match_state',{p_device_token:token,p_match_id:id}):initial||await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});match=d.match||d;revision=Number(match.revision||d.revision||0);if(isActiveMatchState(match)){activeMatchId=id;activeMatchInfo=match;}if(['awaiting_start_confirmation','pending_start_confirmation'].includes(match.status)){await startConfirm();return;}if(match.status==='awaiting_result_confirmation'){await resultConfirm();return;}renderScore();}catch(e){alert(e.message);await loadHome();}}
 function currentSide(){return Number(match.current_side||match.active_side||1);}function remaining(side){return Number(match['player'+side+'_remaining']??match['player'+side+'_score']??match.starting_score??501);}function playerName(side){return match['player'+side+'_name']||match['player'+side]?.display_name||`Speler ${side}`;}
-function renderScore(){const s=currentSide();shell(`${top('Dartbord '+(board?.board_number||''),'<button class="smallbtn" id="home">Terug naar start</button>')}<div class="score-head"><div class="player-head">${esc(playerName(1))} (${Number(match.player1_legs||0)})</div><div class="player-head">${esc(playerName(2))} (${Number(match.player2_legs||0)})</div></div><div class="legs"><span>legs</span><b>${Number(match.player1_legs||0)}</b><b>${Number(match.player2_legs||0)}</b><span></span></div><div class="scores"><div class="score-card ${s===1?'active':''}">${remaining(1)}</div><div class="score-card ${s===2?'active':''}">${remaining(2)}</div></div><div class="averages"><span>wg: ${esc(match.player1_average??'-')} | lg: ${esc(match.player1_leg_average??'-')}</span><span>wg: ${esc(match.player2_average??'-')} | lg: ${esc(match.player2_leg_average??'-')}</span></div><div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="undo" aria-label="Ongedaan maken">↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="attempts">Dubbel pogingen<br>${checkoutAttempts}</button><select id="darts"><option value="3">3 darts</option><option value="2">2 darts</option><option value="1">1 dart</option></select><button id="bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="pause">Pauze</button><button id="finish">Wedstrijdopties</button></div></div><div class="status"></div>`);
+
+const CHECKOUT_TARGETS=(()=>{
+  const targets=[];
+  for(let n=20;n>=1;n--)targets.push({label:`T${n}`,value:n*3,kind:'triple',rank:20-n});
+  for(let n=20;n>=1;n--)targets.push({label:`S${n}`,value:n,kind:'single',rank:30+(20-n)});
+  for(let n=20;n>=1;n--)targets.push({label:`D${n}`,value:n*2,kind:'double',rank:55+(20-n)});
+  targets.push({label:'25',value:25,kind:'single',rank:85},{label:'Bull',value:50,kind:'double',rank:86});
+  return targets;
+})();
+const CHECKOUT_FINISH_ORDER=['D20','D16','D18','Bull','D12','D10','D8','D14','D6','D4','D2','D1','D19','D17','D15','D13','D11','D9','D7','D5','D3'];
+function checkoutSuggestions(score,doubleOut=true){
+  score=Number(score);
+  if(!Number.isInteger(score)||score<2||score>170)return [];
+  const finishTargets=doubleOut?CHECKOUT_TARGETS.filter(t=>t.kind==='double'):CHECKOUT_TARGETS;
+  const finishRank=t=>{const i=CHECKOUT_FINISH_ORDER.indexOf(t.label);return i<0?100+t.rank:i;};
+  const setupTargets=CHECKOUT_TARGETS.filter(t=>t.kind!=='double').sort((a,b)=>a.rank-b.rank);
+  for(let darts=1;darts<=3;darts++){
+    const found=[];
+    const walk=(left,depth,path)=>{
+      if(depth===1){
+        const choices=finishTargets.filter(t=>t.value===left).sort((a,b)=>finishRank(a)-finishRank(b));
+        for(const target of choices){found.push([...path,target]);}
+        return;
+      }
+      for(const target of setupTargets){
+        if(target.value>=left)continue;
+        walk(left-target.value,depth-1,[...path,target]);
+      }
+    };
+    walk(score,darts,[]);
+    if(found.length){
+      found.sort((a,b)=>{
+        // Prefer familiar, high-value doubles (D20, D16, D18) before
+        // ranking the setup darts, so a mathematically valid but awkward
+        // low double is not the first recommendation when a better finish exists.
+        const aFinish=finishRank(a[a.length-1]),bFinish=finishRank(b[b.length-1]);
+        if(aFinish!==bFinish)return aFinish-bFinish;
+        const aSetup=a.slice(0,-1).reduce((sum,t)=>sum+t.rank,0);
+        const bSetup=b.slice(0,-1).reduce((sum,t)=>sum+t.rank,0);
+        return aSetup-bSetup;
+      });
+      const unique=[];const seen=new Set();
+      for(const route of found){const key=route.map(t=>t.label).join('|');if(!seen.has(key)){seen.add(key);unique.push(route.map(t=>t.label));}if(unique.length===3)break;}
+      return unique;
+    }
+  }
+  return [];
+}
+function checkoutPanelMarkup(score,doubleOut=true){
+  score=Number(score);
+  if(!Number.isFinite(score)||score<2)return '';
+  if(score>170)return `<section class="checkout-panel checkout-waiting"><div class="checkout-panel-heading"><b>MOGELIJKE OUT</b><span>${score} punten</span></div><p class="checkout-none">Checkoutvoorstellen verschijnen zodra je score 170 of lager is.</p></section>`;
+  const routes=checkoutSuggestions(score,doubleOut);
+  return `<section class="checkout-panel"><div class="checkout-panel-heading"><b>MOGELIJKE OUT</b><span>${score} punten</span></div>${routes.length?`<div class="checkout-routes">${routes.map((r,i)=>`<span class="checkout-route"><small>${i===0?'VOORSTEL':`ALTERNATIEF ${i}`}</small><b>${r.map(esc).join(' <i>›</i> ')}</b></span>`).join('')}</div>`:'<p class="checkout-none">Geen mogelijke checkout met maximaal 3 darts.</p>'}</section>`;
+}
+function numericStat(source,keys){for(const key of keys){const value=Number(source?.[key]);if(source?.[key]!==null&&source?.[key]!==undefined&&source?.[key]!==''&&Number.isFinite(value))return value;}return null;}
+function summaryMetric(label,value){return value===null?'':`<div class="summary-metric"><small>${esc(label)}</small><b>${value.toFixed(2)}</b></div>`;}
+function showMatchSummary(source,finalResult={}){
+  const m=source||match||{};
+  const p1=Number(m.player1_legs||0),p2=Number(m.player2_legs||0);
+  const winner=Number(m.winner_side||finalResult.winner_side||0)||(p1===p2?0:p1>p2?1:2);
+  const winnerName=winner===1?playerNameFrom(m,1):winner===2?playerNameFrom(m,2):'';
+  const average1=numericStat(m,['player1_average','player1_match_average']);
+  const average2=numericStat(m,['player2_average','player2_match_average']);
+  const legAverage1=numericStat(m,['player1_leg_average']);
+  const legAverage2=numericStat(m,['player2_leg_average']);
+  const format=Number(m.starting_score||501)+' · Best of '+Number(m.best_of||1)+(m.double_out===false?' · Straight Out':' · Double Out');
+  const comp={challenge:'Challenge Match',league:'Bal Enzo League',ladder:'Dartsladder',practice:'Vrij spelen'}[m.competition]||'Wedstrijd';
+  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">${esc(comp)} · ${esc(format)}</p>${winnerName?`<div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div>`:'<div class="summary-winner">Wedstrijd beëindigd</div>'}<div class="summary-score"><div><b>${esc(playerNameFrom(m,1))}</b><strong>${p1}</strong>${summaryMetric('Wedstrijdgemiddelde',average1)}${summaryMetric('Leggemiddelde',legAverage1)}</div><div><b>${esc(playerNameFrom(m,2))}</b><strong>${p2}</strong>${summaryMetric('Wedstrijdgemiddelde',average2)}${summaryMetric('Leggemiddelde',legAverage2)}</div></div><p class="summary-footnote">De gemiddelden worden getoond wanneer de wedstrijdgegevens ze aanleveren.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
+  d.querySelector('#summary-home').onclick=async()=>{d.remove();activeMatchId=null;activeMatchInfo=null;entry='';manualBust=false;checkoutAttempts='Auto';await loadHome();};
+}
+function playerNameFrom(source,side){return source?.[`player${side}_name`]||source?.[`player${side}`]?.display_name||`Speler ${side}`;}
+function renderScore(){const s=currentSide();shell(`${top('Dartbord '+(board?.board_number||''),'<button class="smallbtn" id="home">Terug naar start</button>')}<div class="score-head"><div class="player-head">${esc(playerName(1))} (${Number(match.player1_legs||0)})</div><div class="player-head">${esc(playerName(2))} (${Number(match.player2_legs||0)})</div></div><div class="legs"><span>legs</span><b>${Number(match.player1_legs||0)}</b><b>${Number(match.player2_legs||0)}</b><span></span></div><div class="scores"><div class="score-card ${s===1?'active':''}">${remaining(1)}</div><div class="score-card ${s===2?'active':''}">${remaining(2)}</div></div><div class="averages"><span>wg: ${esc(match.player1_average??'-')} | lg: ${esc(match.player1_leg_average??'-')}</span><span>wg: ${esc(match.player2_average??'-')} | lg: ${esc(match.player2_leg_average??'-')}</span></div>${checkoutPanelMarkup(remaining(s),match.double_out!==false)}<div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="undo" aria-label="Ongedaan maken">↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="attempts">Dubbel pogingen<br>${checkoutAttempts}</button><select id="darts"><option value="3">3 darts</option><option value="2">2 darts</option><option value="1">1 dart</option></select><button id="bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="pause">Pauze</button><button id="finish">Wedstrijdopties</button></div></div><div class="status"></div>`);
 $('#home').onclick=home;$('#undo').onclick=undo;$('#darts').value=String(dartsThrown);$('#darts').onchange=e=>dartsThrown=Number(e.target.value);$('#attempts').onclick=()=>{checkoutAttempts=checkoutAttempts==='Auto'?'0':String((Number(checkoutAttempts)+1)%4);$('#attempts').innerHTML=`Dubbel pogingen<br>${checkoutAttempts}`;};$('#bust').onclick=()=>{manualBust=!manualBust;$('#bust').textContent='Bust: '+(manualBust?'Ja':'Nee');};$('#pause').textContent=match.status==='paused'?'Hervatten':'Pauze';$('#pause').onclick=pauseMatch;$('#finish').onclick=matchOptions;document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>key(b.dataset.key));}
 function key(k){if(k==='C'){entry='';manualBust=false;}else if(k==='OK'){submitScore();return;}else if(entry.length<3)entry+=k;$('#entry').textContent=entry||'Voer score in';}
-async function submitScore(){if(entry===''){status('Voer eerst een score in.');return;}const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}try{const d=await rpc('submit_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_score:score,p_expected_revision:revision,p_request_id:crypto.randomUUID(),p_darts_thrown:dartsThrown,p_checkout_attempts:checkoutAttempts==='Auto'?0:Number(checkoutAttempts),p_is_checkout:remaining(currentSide())===score,p_manual_bust:manualBust});entry='';manualBust=false;checkoutAttempts='Auto';revision=Number(d.revision||revision+1);match={...match,...d};if(d.status==='awaiting_result_confirmation'||d.match_finished){await resultConfirm();return;}const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});match=fresh.match||fresh;revision=Number(match.revision||revision);renderScore();if(d.bust)status('Bust – score blijft behouden.');}catch(e){status(e.message);}}
-async function undo(){try{const d=await rpc('undo_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_expected_revision:revision});revision=Number(d.revision||revision+1);const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});match=fresh.match||fresh;revision=Number(match.revision||revision);entry='';renderScore();}catch(e){status(e.message);}}
-async function startConfirm(){const d=modal(`<h2>Wedstrijd starten</h2><p>Beide spelers moeten hun persoonlijke PIN bevestigen.</p><div class="field"><label>PIN ${esc(playerName(1))}</label><input id="pin1" type="password" inputmode="numeric" maxlength="4"></div><div class="field"><label>PIN ${esc(playerName(2))}</label><input id="pin2" type="password" inputmode="numeric" maxlength="4"></div><div class="actions"><button id="cancel">Annuleren</button><button id="confirm">Bevestig start</button></div>`);d.querySelector('#cancel').onclick=()=>{d.remove();home();};d.querySelector('#confirm').onclick=async()=>{try{const id=match.id||match.match_id;let r=await rpc('confirm_match_start',{p_device_token:token,p_match_id:id,p_player_side:1,p_pin:d.querySelector('#pin1').value,p_expected_revision:revision});const afterFirst=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});match=afterFirst.match||afterFirst;revision=Number(match.revision||r.revision||revision+1);r=await rpc('confirm_match_start',{p_device_token:token,p_match_id:id,p_player_side:2,p_pin:d.querySelector('#pin2').value,p_expected_revision:revision});const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});match=fresh.match||fresh;revision=Number(match.revision||r.revision||revision);d.remove();renderScore();}catch(e){d.querySelector('h2').textContent=e.message;}};}
-async function resultConfirm(){
-// Vrij spelen zonder statistieken is anoniem: geen PIN-bevestiging nodig.
-// Training met statistieken en alle competitiewedstrijden behouden hun PIN-controle.
-if(match.competition==='practice' && (match.count_statistics===false || match.requires_confirmation===false)){
+async function submitScore(){
+  if(entry===''){status('Voer eerst een score in.');return;}
+  const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}
   try{
-    const fin=await rpc('finalize_board_match',{p_device_token:token,p_match_id:match.id||match.match_id,p_expected_revision:revision});
-    status(fin.result_processed?'Vrije wedstrijd beëindigd.':'Wedstrijd verwerkt.');
-    setTimeout(home,900);
-  }catch(e){status(e.message||'Wedstrijd afronden is niet gelukt.');}
-  return;
+    const d=await rpc('submit_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_score:score,p_expected_revision:revision,p_request_id:crypto.randomUUID(),p_darts_thrown:dartsThrown,p_checkout_attempts:checkoutAttempts==='Auto'?0:Number(checkoutAttempts),p_is_checkout:remaining(currentSide())===score,p_manual_bust:manualBust});
+    entry='';manualBust=false;checkoutAttempts='Auto';revision=Number(d.revision||revision+1);match={...match,...d};
+    const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});
+    match={...match,...(fresh.match||fresh)};revision=Math.max(revision,Number(match.revision||fresh.revision||0));
+    if(d.status==='awaiting_result_confirmation'||d.match_finished||match.status==='awaiting_result_confirmation'){await resultConfirm();return;}
+    renderScore();if(d.bust)status('Bust – score blijft behouden.');
+  }catch(e){status(e.message);}
 }
-const d=modal(`<h2>Resultaat bevestigen</h2><p>Beide spelers bevestigen de uitslag met hun PIN.</p><div class="field"><label>PIN ${esc(playerName(1))}</label><input id="pin1" type="password" inputmode="numeric" maxlength="4"></div><div class="field"><label>PIN ${esc(playerName(2))}</label><input id="pin2" type="password" inputmode="numeric" maxlength="4"></div><div class="actions"><button id="confirm">Beide bevestigen</button></div>`);d.querySelector('#confirm').onclick=async()=>{try{let r=await rpc('confirm_match_result',{p_device_token:token,p_match_id:match.id||match.match_id,p_player_side:1,p_pin:d.querySelector('#pin1').value,p_expected_revision:revision});revision=Number(r.revision||revision+1);r=await rpc('confirm_match_result',{p_device_token:token,p_match_id:match.id||match.match_id,p_player_side:2,p_pin:d.querySelector('#pin2').value,p_expected_revision:revision});revision=Number(r.revision||revision+1);const fin=await rpc('finalize_board_match',{p_device_token:token,p_match_id:match.id||match.match_id,p_expected_revision:revision});d.remove();status(fin.result_processed?'Wedstrijd definitief verwerkt.':'Bevestiging ontvangen.');setTimeout(home,1200);}catch(e){d.querySelector('h2').textContent=e.message;}};}
+async function undo(){try{const d=await rpc('undo_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_expected_revision:revision});revision=Number(d.revision||revision+1);const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});match=fresh.match||fresh;revision=Number(match.revision||revision);entry='';renderScore();}catch(e){status(e.message);}}
+async function startConfirm(){
+  const d=modal(`<h2>Wedstrijd starten</h2><p>Beide spelers moeten hun persoonlijke PIN bevestigen.</p><div class="field"><label>PIN ${esc(playerName(1))}</label><input id="pin1" type="password" inputmode="numeric" maxlength="4"></div><div class="field"><label>PIN ${esc(playerName(2))}</label><input id="pin2" type="password" inputmode="numeric" maxlength="4"></div><div class="actions"><button id="cancel">Annuleren</button><button id="confirm">Bevestig start</button></div>`);
+  d.querySelector('#cancel').onclick=async()=>{d.remove();await loadHome();};
+  d.querySelector('#confirm').onclick=async()=>{
+    const button=d.querySelector('#confirm'),pin1=d.querySelector('#pin1').value,pin2=d.querySelector('#pin2').value;
+    if(!/^\d{4}$/.test(pin1)||!/^\d{4}$/.test(pin2)){d.querySelector('h2').textContent='Vul voor beide spelers een PIN van 4 cijfers in.';return;}
+    button.disabled=true;
+    try{
+      const id=match.id||match.match_id;
+      const result=await rpc('confirm_board_match_start_pair',{p_device_token:token,p_match_id:id,p_player1_pin:pin1,p_player2_pin:pin2});
+      if(result?.success===false)throw Error(result.message||result.error||'De startbevestiging is niet gelukt.');
+      const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});
+      match={...match,...(fresh.match||fresh)};revision=Math.max(revision,Number(match.revision||fresh.revision||result.revision||0));
+      if(!['in_progress','paused'].includes(match.status))throw Error('De startbevestiging is verwerkt, maar de wedstrijd is nog niet gestart. Ververs het scorebord.');
+      d.remove();renderScore();
+    }catch(e){d.querySelector('h2').textContent=e.message||'Wedstrijd starten is niet gelukt.';button.disabled=false;}
+  };
+}
+async function resultConfirm(){
+  const id=match.id||match.match_id;
+  if(match.competition==='practice'&&(match.count_statistics===false||match.requires_confirmation===false)){
+    const snapshot={...match};
+    try{
+      try{const state=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});const latest=state.match||state;Object.assign(snapshot,latest);revision=Math.max(revision,Number(latest.revision||state.revision||0));}catch(_){ }
+      const fin=await rpc('finalize_board_match',{p_device_token:token,p_match_id:id,p_expected_revision:revision});
+      showMatchSummary(snapshot,fin);
+    }catch(e){status(e.message||'Wedstrijd afronden is niet gelukt.');}
+    return;
+  }
+  const d=modal(`<h2>Resultaat bevestigen</h2><p>Beide spelers bevestigen de uitslag met hun PIN.</p><div class="field"><label>PIN ${esc(playerName(1))}</label><input id="pin1" type="password" inputmode="numeric" maxlength="4"></div><div class="field"><label>PIN ${esc(playerName(2))}</label><input id="pin2" type="password" inputmode="numeric" maxlength="4"></div><div class="actions"><button id="confirm">Beide bevestigen</button></div>`);
+  d.querySelector('#confirm').onclick=async()=>{
+    const button=d.querySelector('#confirm'),pin1=d.querySelector('#pin1').value,pin2=d.querySelector('#pin2').value;
+    if(!/^\d{4}$/.test(pin1)||!/^\d{4}$/.test(pin2)){d.querySelector('h2').textContent='Vul voor beide spelers een PIN van 4 cijfers in.';return;}
+    button.disabled=true;
+    try{
+      const result=await rpc('confirm_board_match_result_pair',{p_device_token:token,p_match_id:id,p_player1_pin:pin1,p_player2_pin:pin2});
+      if(result?.success===false)throw Error(result.message||result.error||'De resultaatbevestiging is niet gelukt.');
+      const state=result.match_state?.match||result.match_state||match;
+      const finalResult=result.finalization||result;
+      if(finalResult?.success===false)throw Error(finalResult.message||finalResult.error||'De uitslag kon niet definitief worden verwerkt.');
+      const snapshot={...match,...state};
+      d.remove();showMatchSummary(snapshot,finalResult);
+    }catch(e){d.querySelector('h2').textContent=e.message||'Resultaat bevestigen is niet gelukt.';button.disabled=false;}
+  };
+}
 async function pauseMatch(){try{const paused=match.status!=='paused';const d=await rpc('set_board_match_paused',{p_device_token:token,p_match_id:match.id||match.match_id,p_paused:paused,p_expected_revision:revision});revision=Number(d.revision||revision+1);const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});match=fresh.match||fresh;revision=Number(match.revision||revision);renderScore();status(paused?'Wedstrijd gepauzeerd.':'Wedstrijd hervat.');}catch(e){status(e.message);}}
 function matchOptions(){const d=modal(`<h2>Wedstrijdopties</h2><p>Je kunt de wedstrijd pauzeren of volledig beëindigen.</p><div class="actions"><button id="cancel">Verder spelen</button><button id="pause">${match.status==='paused'?'Hervatten':'Pauzeren'}</button><button id="stop" class="danger">Wedstrijd stoppen</button></div>`);d.querySelector('#cancel').onclick=()=>d.remove();d.querySelector('#pause').onclick=()=>{d.remove();pauseMatch();};d.querySelector('#stop').onclick=()=>stopMatch(d);}
 async function stopMatch(parent){const isPractice=match.competition==='practice';const d=modal(`<h2>Wedstrijd beëindigen?</h2><p>${isPractice?'Deze vrije wedstrijd of training wordt beëindigd. Er wordt geen uitslag verwerkt.':'Deze competitiewedstrijd wordt afgebroken en teruggezet zodat ze later opnieuw gespeeld kan worden.'}</p>${isPractice?'':'<div class="field"><label>Reden (verplicht)</label><textarea id="stop-reason" maxlength=1000 placeholder="Waarom wordt de wedstrijd gestopt?"></textarea></div>'}<p class="notice">Het dartbord komt daarna opnieuw vrij.</p><div class="actions"><button id="keep">Verder spelen</button><button id="confirm-stop" class="danger">Bevestig stoppen</button></div>`);d.querySelector('#keep').onclick=()=>d.remove();d.querySelector('#confirm-stop').onclick=async()=>{const reason=isPractice?null:d.querySelector('#stop-reason').value.trim();if(!isPractice&&!reason){alert('Vul een reden in om deze competitiewedstrijd te stoppen.');return;}const b=d.querySelector('#confirm-stop');b.disabled=true;try{await rpc('stop_board_match',{p_device_token:token,p_match_id:match.id||match.match_id,p_reason:reason,p_expected_revision:revision});d.remove();if(parent?.isConnected)parent.remove();entry='';manualBust=false;checkoutAttempts='Auto';await loadHome();}catch(e){b.disabled=false;alert(e.message||'Wedstrijd stoppen is niet gelukt.');}};}
