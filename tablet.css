@@ -653,3 +653,6 @@ body{background:var(--be-black);color:var(--be-white)}
   .qr{width:clamp(88px,10vh,112px)!important;height:clamp(88px,10vh,112px)!important}
   .qr-wrap small{display:block!important;font-size:clamp(8px,.95vh,10px)!important;text-align:center;max-width:112px}
 }
+
+/* V7.10.20 – kleine resetactie uitsluitend bij een actieve Challenge. */
+.home-tool.challenge-reset-tool{width:auto;min-width:58px;padding:0 9px;font-size:12px;font-weight:800;letter-spacing:.01em;color:#ffe05a;border-color:#b58a17}
