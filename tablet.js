@@ -122,15 +122,27 @@ function renderCricket(){if(!cricket)return;const s=cricket.side-1;const marks=t
  $('#cricket-undo').onclick=cricketUndo;$('#cricket-next').onclick=cricketNext;$('#cricket-new').onclick=()=>{if(confirm('Huidig spel wissen en opnieuw beginnen?'))startCricket([...cricket.names]);};
  document.querySelectorAll('[data-mult]').forEach(b=>b.onclick=()=>{cricketMultiplier=Number(b.dataset.mult);renderCricket();});document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>cricketHit(b.dataset.target,cricketMultiplier));
 }
-function startLocalFree(names,starting,best,doubleOut){localFree={names:[...names],scores:names.map(()=>starting),legs:names.map(()=>0),starting,best,doubleOut,side:0,darts:0,finished:false,winner:-1,legWinner:-1};localFreeHistory=[];match=null;entry='';manualBust=false;dartsThrown=3;renderLocalFree();}
+function startLocalFree(names,starting,best,doubleOut){localFree={names:[...names],scores:names.map(()=>starting),legs:names.map(()=>0),starting,best,doubleOut,side:0,darts:0,finished:false,winner:-1,legWinner:-1,summaryEvents:[]};localFreeHistory=[];match=null;entry='';manualBust=false;dartsThrown=3;renderLocalFree();}
 function renderLocalFree(){if(!localFree)return;const g=localFree,n=g.names.length;const cards=g.names.map((name,i)=>`<div class="score-card ${g.side===i?'active':''}" style="font-size:clamp(34px,${n===4?'8':'12'}vh,${n===4?'90':'150'}px)"><b style="display:block;font-size:clamp(12px,1.7vh,20px);color:#fff;margin-bottom:8px">${esc(name)}</b><span>${g.scores[i]}</span><small style="font-size:clamp(10px,1.5vh,17px);color:#ffd21c">Legs ${g.legs[i]}</small></div>`).join('');shell(`${top('Vrij spelen','<button class="smallbtn" id="local-exit">Stoppen</button>')}<div class="score-head" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${g.names.map((name,i)=>`<div class="player-head" style="font-size:clamp(12px,1.7vh,20px);border-bottom:${g.side===i?'3px solid #ff8a16':'3px solid transparent'}">${esc(name)}${g.side===i?' · AAN BEURT':''}</div>`).join('')}</div><div class="legs" style="grid-template-columns:repeat(${n},1fr)">${g.legs.map((v,i)=>`<div>${esc(g.names[i])}<br><b>${v}</b></div>`).join('')}</div><div class="scores" style="grid-template-columns:repeat(${n},minmax(0,1fr));gap:4px">${cards}</div>${n===2?checkoutPanelMarkup(g.scores[g.side],g.doubleOut):''}<div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="local-undo" aria-label="Ongedaan maken" ${localFreeHistory.length?'':'disabled'}>↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="local-darts">${dartsThrown} darts</button><button id="local-bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="local-attempts">Dubbel pogingen: ${checkoutAttempts}</button><button id="local-next" disabled>Volgende speler</button><button id="local-new">Nieuw spel</button><button id="local-home">Startscherm</button></div></div><div class="status">${g.finished?`🏆 ${esc(g.names[g.winner])} wint de wedstrijd!`:g.legWinner>=0?`${esc(g.names[g.legWinner])} wint deze leg.`:`Beurt ${Math.floor(g.darts/3)+1} · ${g.darts}/3 darts`}</div>`);document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>localKey(b.dataset.key));$('#local-undo').onclick=undoLocalFree;$('#local-darts').onclick=()=>{dartsThrown=dartsThrown%3+1;renderLocalFree();};$('#local-bust').onclick=()=>{manualBust=!manualBust;renderLocalFree();};$('#local-attempts').onclick=()=>{checkoutAttempts=checkoutAttempts==='Auto'?'0':String((Number(checkoutAttempts)+1)%4);renderLocalFree();};$('#local-next').onclick=()=>{if(g.finished)return;g.side=(g.side+1)%n;g.darts=0;entry='';manualBust=false;renderLocalFree();};$('#local-new').onclick=()=>{if(confirm('Nieuwe wedstrijd starten?'))startLocalFree([...g.names],g.starting,g.best,g.doubleOut);};$('#local-home').onclick=()=>{localFree=null;home();};$('#local-exit').onclick=()=>{if(confirm('Vrij spel beëindigen?')){localFree=null;home();}};}
 function localKey(k){if(k==='C'){entry='';manualBust=false;}else if(k==='OK'){submitLocalFree();return;}else if(entry.length<3)entry+=k;const el=$('#entry');if(el)el.textContent=entry||'Voer score in';}
 function showLocalFreeSummary(game){
   const winnerName=game.names[game.winner]||'Onbekend';
-  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">Vrij spelen · ${Number(game.starting)} · Best of ${Number(game.best)}</p><div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div><div class="summary-score">${game.names.map((name,i)=>`<div><b>${esc(name)}</b><strong>${Number(game.legs[i]||0)}</strong><small>Legs gewonnen</small></div>`).join('')}</div><p class="summary-footnote">Deze lokale meer-spelerwedstrijd bewaart geen persoonlijke statistieken.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
+  const playersHtml=game.names.map((name,i)=>renderDetailedSummaryPlayer(name,Number(game.legs[i]||0),calculateSummaryStats(game.summaryEvents||[],i+1,game.doubleOut))).join('');
+  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">Vrij spelen · ${Number(game.starting)} · Best of ${Number(game.best)}${game.doubleOut?' · Double Out':' · Straight Out'}</p><div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div><div class="summary-players">${playersHtml}</div><p class="summary-footnote">Statistieken zijn opgebouwd uit de geregistreerde beurten op dit scorebord. Doubles Hit telt geslaagde checkout-dubbels; losse dubbelhits worden niet afzonderlijk geregistreerd.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
   d.querySelector('#summary-home').onclick=()=>{d.remove();localFree=null;home();};
 }
-function submitLocalFree(){const g=localFree;if(!g||!entry)return;const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}localFreeHistory.push(JSON.stringify(g));const i=g.side,remain=g.scores[i],next=remain-score;const bust=manualBust||next<0||(g.doubleOut&&next===1)||(g.doubleOut&&next===0&&checkoutAttempts==='0'); if(!bust){g.scores[i]=next;}g.darts+=dartsThrown;entry='';manualBust=false;checkoutAttempts='Auto';g.legWinner=-1;if(g.scores[i]===0&&!bust){g.legs[i]++;g.legWinner=i;if(g.legs[i]>=Math.ceil(g.best/2)){g.finished=true;g.winner=i;}else{g.scores=g.names.map(()=>g.starting);g.side=(i+1)%g.names.length;g.darts=0;}}else if(g.darts>=3){g.side=(i+1)%g.names.length;g.darts=0;}renderLocalFree();if(bust)status('Bust – score blijft behouden.');else if(g.finished)showLocalFreeSummary(g);}
+function submitLocalFree(){
+ const g=localFree;if(!g||!entry)return;const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}
+ localFreeHistory.push(JSON.stringify(g));const i=g.side,remain=g.scores[i],next=remain-score;
+ const bust=manualBust||next<0||(g.doubleOut&&next===1)||(g.doubleOut&&next===0&&checkoutAttempts==='0');
+ const checkout=!bust&&next===0;
+ if(!bust)g.scores[i]=next;
+ g.darts+=dartsThrown;entry='';manualBust=false;checkoutAttempts='Auto';g.legWinner=-1;
+ if(g.scores[i]===0&&!bust){g.legs[i]++;g.legWinner=i;if(g.legs[i]>=Math.ceil(g.best/2)){g.finished=true;g.winner=i;}else{g.scores=g.names.map(()=>g.starting);g.side=(i+1)%g.names.length;g.darts=0;}}
+ else if(g.darts>=3){g.side=(i+1)%g.names.length;g.darts=0;}
+ g.summaryEvents=g.summaryEvents||[];g.summaryEvents.push({side:i+1,score:bust?0:score,darts:dartsThrown,bust,checkout,checkoutValue:checkout?remain:null,legWinner:g.legWinner>=0?g.legWinner+1:null,doubleOut:g.doubleOut});
+ renderLocalFree();if(bust)status('Bust – score blijft behouden.');else if(g.finished)showLocalFreeSummary(g);
+}
 function undoLocalFree(){if(!localFreeHistory.length)return;localFree=JSON.parse(localFreeHistory.pop());entry='';manualBust=false;renderLocalFree();}
 function playerOptions(){return players.filter(p=>p.available!==false&&p.has_pin!==false).map(p=>`<option value="${esc(p.player_id||p.id)}">${esc(p.display_name||p.player_name||[p.first_name,p.last_name].filter(Boolean).join(' '))}</option>`).join('');}
 async function loadHome(){
@@ -249,20 +261,57 @@ function checkoutPanelMarkup(score,doubleOut=true){
   return `<section class="checkout-panel"><div class="checkout-panel-heading"><b>MOGELIJKE OUT</b><span>${score} punten</span></div>${routes.length?`<div class="checkout-routes">${routes.map((r,i)=>`<span class="checkout-route"><small>${i===0?'VOORSTEL':`ALTERNATIEF ${i}`}</small><b>${r.map(esc).join(' <i>›</i> ')}</b></span>`).join('')}</div>`:'<p class="checkout-none">Geen mogelijke checkout met maximaal 3 darts.</p>'}</section>`;
 }
 function numericStat(source,keys){for(const key of keys){const value=Number(source?.[key]);if(source?.[key]!==null&&source?.[key]!==undefined&&source?.[key]!==''&&Number.isFinite(value))return value;}return null;}
-function summaryMetric(label,value){return value===null?'':`<div class="summary-metric"><small>${esc(label)}</small><b>${value.toFixed(2)}</b></div>`;}
+const MATCH_STATS_PREFIX='balenzo_match_stats_v1_';
+function matchStatsKey(id){return MATCH_STATS_PREFIX+String(id||'unknown');}
+function readMatchSummaryEvents(id){try{const value=JSON.parse(localStorage.getItem(matchStatsKey(id))||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}}
+function writeMatchSummaryEvents(id,events){try{localStorage.setItem(matchStatsKey(id),JSON.stringify(events.slice(-2000)));}catch(_){/* Private mode/quota: current match still works without persisted summary stats. */}}
+function recordMatchSummaryVisit(id,event){if(!id)return;const events=readMatchSummaryEvents(id);events.push(event);writeMatchSummaryEvents(id,events);}
+function undoMatchSummaryVisit(id){if(!id)return;const events=readMatchSummaryEvents(id);events.pop();writeMatchSummaryEvents(id,events);}
+function calculateSummaryStats(events,side,doubleOut=true){
+ const bands=[['180s',180,180],['160 - 179',160,179],['140 - 159',140,159],['120 - 139',120,139],['100 - 119',100,119],['80 - 99',80,99],['60 - 79',60,79],['0 - 59',0,59]];
+ const counts=Object.fromEntries(bands.map(([name])=>[name,0]));
+ let points=0,darts=0,visits=0,highest=null,doubles=0,bestLeg=null,played=0,currentLegDarts=[0,0,0,0,0];
+ for(const e of (Array.isArray(events)?events:[])){
+  const who=Number(e.side);if(![1,2,3,4].includes(who))continue;
+  const value=Math.max(0,Math.min(180,Number(e.score)||0)),thrown=Math.max(0,Math.min(3,Number(e.darts)||0));
+  if(who===side){visits++;points+=value;darts+=thrown;for(const [name,min,max] of bands)if(value>=min&&value<=max){counts[name]++;break;}currentLegDarts[who]+=thrown;
+   if(e.checkout){const checkoutValue=Number(e.checkoutValue)||0;if(checkoutValue>0)highest=Math.max(highest||0,checkoutValue);if(doubleOut&&e.doubleOut!==false)doubles++;}
+  }
+  if(e.legWinner){
+   played++;
+   const winner=Number(e.legWinner);if(winner===side){const used=currentLegDarts[side];if(used>0)bestLeg=bestLeg===null?used:Math.min(bestLeg,used);}
+   for(const playerSide of [1,2,3,4])currentLegDarts[playerSide]=0;
+  }
+ }
+ return {points,darts,visits,counts,threeDartAverage:darts?points*3/darts:null,oneDartAverage:darts?points/darts:null,highestCheckout:highest,doublesHit:doubles,dartsThrown:darts,bestLegOutIn:bestLeg,playedLegs:played};
+}
+function summaryValue(value,decimals=0){return value===null||value===undefined||!Number.isFinite(Number(value))?'N.A.':decimals?Number(value).toFixed(decimals):String(value);}
+function summaryMetricRow(label,value){return `<div class="summary-stat-row"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;}
+function renderDetailedSummaryPlayer(name,legs,stats){
+ const amount=Object.entries(stats.counts||{}).map(([label,count])=>summaryMetricRow(label,count)).join('');
+ return `<article class="summary-player-card"><header class="summary-player-head"><b>${esc(name)}</b><strong>${Number(legs)||0}</strong><small>legs gewonnen</small></header><section class="summary-stat-group"><h3>GAME AVERAGES</h3>${summaryMetricRow('3 DART',summaryValue(stats.threeDartAverage,2))}${summaryMetricRow('1 DART',summaryValue(stats.oneDartAverage,2))}${stats.legAverage===null?'':summaryMetricRow('LEGGEMIDDELDE',summaryValue(stats.legAverage,2))}</section><section class="summary-stat-group"><h3>AMOUNT</h3>${amount}</section><section class="summary-stat-group"><h3>FINISH</h3>${summaryMetricRow('HIGHEST',summaryValue(stats.highestCheckout))}${summaryMetricRow('DOUBLES HIT',summaryValue(stats.doublesHit))}</section><section class="summary-stat-group"><h3>LEGS</h3>${summaryMetricRow('DARTS THROWN',summaryValue(stats.dartsThrown))}${summaryMetricRow('BEST LEG OUT IN',stats.bestLegOutIn===null?'N.A.':stats.bestLegOutIn+' darts')}${summaryMetricRow('PLAYED LEGS',summaryValue(stats.playedLegs))}</section></article>`;
+}
 function showMatchSummary(source,finalResult={}){
   const m=source||match||{};
   const p1=Number(m.player1_legs||0),p2=Number(m.player2_legs||0);
   const winner=Number(m.winner_side||finalResult.winner_side||0)||(p1===p2?0:p1>p2?1:2);
   const winnerName=winner===1?playerNameFrom(m,1):winner===2?playerNameFrom(m,2):'';
-  const average1=numericStat(m,['player1_average','player1_match_average']);
-  const average2=numericStat(m,['player2_average','player2_match_average']);
-  const legAverage1=numericStat(m,['player1_leg_average']);
-  const legAverage2=numericStat(m,['player2_leg_average']);
+  const matchId=m.id||m.match_id||activeMatchId;
+  const events=readMatchSummaryEvents(matchId);
+  const stats1=calculateSummaryStats(events,1,m.double_out!==false);
+  const stats2=calculateSummaryStats(events,2,m.double_out!==false);
+  // Retain server averages for older matches or when this device has no visit log.
+  for(const [side,stats] of [[1,stats1],[2,stats2]]){
+    const serverAverage=numericStat(m,[`player${side}_average`,`player${side}_match_average`]);
+    if(serverAverage!==null){stats.threeDartAverage=serverAverage;stats.oneDartAverage=serverAverage/3;}
+    stats.legAverage=numericStat(m,[`player${side}_leg_average`]);
+  }
   const format=Number(m.starting_score||501)+' · Best of '+Number(m.best_of||1)+(m.double_out===false?' · Straight Out':' · Double Out');
   const comp={challenge:'Challenge Match',league:'Bal Enzo League',ladder:'Dartsladder',practice:'Vrij spelen'}[m.competition]||'Wedstrijd';
-  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">${esc(comp)} · ${esc(format)}</p>${winnerName?`<div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div>`:'<div class="summary-winner">Wedstrijd beëindigd</div>'}<div class="summary-score"><div><b>${esc(playerNameFrom(m,1))}</b><strong>${p1}</strong>${summaryMetric('Wedstrijdgemiddelde',average1)}${summaryMetric('Leggemiddelde',legAverage1)}</div><div><b>${esc(playerNameFrom(m,2))}</b><strong>${p2}</strong>${summaryMetric('Wedstrijdgemiddelde',average2)}${summaryMetric('Leggemiddelde',legAverage2)}</div></div><p class="summary-footnote">De gemiddelden worden getoond wanneer de wedstrijdgegevens ze aanleveren.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
-  d.querySelector('#summary-home').onclick=async()=>{d.remove();activeMatchId=null;activeMatchInfo=null;entry='';manualBust=false;checkoutAttempts='Auto';await loadHome();};
+  const playersHtml=renderDetailedSummaryPlayer(playerNameFrom(m,1),p1,stats1)+renderDetailedSummaryPlayer(playerNameFrom(m,2),p2,stats2);
+  const footnote=events.length?'Statistieken zijn opgebouwd uit de beurten die op dit scorebord zijn geregistreerd. Doubles Hit telt geslaagde checkout-dubbels; losse dubbelhits worden niet afzonderlijk geregistreerd.':'Er is geen lokale beurtlog voor deze wedstrijd beschikbaar. Oudere gemiddelden uit de server blijven zichtbaar; ontbrekende details worden als N.A. getoond.';
+  const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">${esc(comp)} · ${esc(format)}</p>${winnerName?`<div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div>`:'<div class="summary-winner">Wedstrijd beëindigd</div>'}<div class="summary-players">${playersHtml}</div><p class="summary-footnote">${esc(footnote)}</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
+  d.querySelector('#summary-home').onclick=async()=>{d.remove();if(matchId){try{localStorage.removeItem(matchStatsKey(matchId));}catch(_){}}activeMatchId=null;activeMatchInfo=null;entry='';manualBust=false;checkoutAttempts='Auto';await loadHome();};
 }
 function playerNameFrom(source,side){return source?.[`player${side}_name`]||source?.[`player${side}`]?.display_name||`Speler ${side}`;}
 function renderScore(){const s=currentSide();shell(`${top('Dartbord '+(board?.board_number||''),'<button class="smallbtn" id="home">Terug naar start</button>')}<div class="score-head"><div class="player-head">${esc(playerName(1))} (${Number(match.player1_legs||0)})</div><div class="player-head">${esc(playerName(2))} (${Number(match.player2_legs||0)})</div></div><div class="legs"><span>legs</span><b>${Number(match.player1_legs||0)}</b><b>${Number(match.player2_legs||0)}</b><span></span></div><div class="scores"><div class="score-card ${s===1?'active':''}">${remaining(1)}</div><div class="score-card ${s===2?'active':''}">${remaining(2)}</div></div><div class="averages"><span>wg: ${esc(match.player1_average??'-')} | lg: ${esc(match.player1_leg_average??'-')}</span><span>wg: ${esc(match.player2_average??'-')} | lg: ${esc(match.player2_leg_average??'-')}</span></div>${checkoutPanelMarkup(remaining(s),match.double_out!==false)}<div class="entry"><div class="entry-value" id="entry">${entry||'Voer score in'}</div><button class="undo" id="undo" aria-label="Ongedaan maken">↶</button></div><div class="key-area"><div class="keypad">${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(x=>`<button class="${x==='C'?'clear':x==='OK'?'ok':''}" data-key="${x}">${x}</button>`).join('')}</div><div class="sidekeys"><button id="attempts">Dubbel pogingen<br>${checkoutAttempts}</button><select id="darts"><option value="3">3 darts</option><option value="2">2 darts</option><option value="1">1 dart</option></select><button id="bust">Bust: ${manualBust?'Ja':'Nee'}</button><button id="pause">Pauze</button><button id="finish">Wedstrijdopties</button></div></div><div class="status"></div>`);
@@ -272,15 +321,19 @@ async function submitScore(){
   if(entry===''){status('Voer eerst een score in.');return;}
   const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}
   try{
-    const d=await rpc('submit_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_score:score,p_expected_revision:revision,p_request_id:crypto.randomUUID(),p_darts_thrown:dartsThrown,p_checkout_attempts:checkoutAttempts==='Auto'?0:Number(checkoutAttempts),p_is_checkout:remaining(currentSide())===score,p_manual_bust:manualBust});
+    const matchId=match.id||match.match_id,side=currentSide(),remainingBefore=remaining(side),dartsForVisit=dartsThrown,wasManualBust=manualBust,doubleOut=match.double_out!==false;
+    const legsBefore1=Number(match.player1_legs||0),legsBefore2=Number(match.player2_legs||0);
+    const d=await rpc('submit_darts_score',{p_device_token:token,p_match_id:matchId,p_score:score,p_expected_revision:revision,p_request_id:crypto.randomUUID(),p_darts_thrown:dartsForVisit,p_checkout_attempts:checkoutAttempts==='Auto'?0:Number(checkoutAttempts),p_is_checkout:remainingBefore===score,p_manual_bust:wasManualBust});
     entry='';manualBust=false;checkoutAttempts='Auto';revision=Number(d.revision||revision+1);match={...match,...d};
-    const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});
-    match={...match,...(fresh.match||fresh)};revision=Math.max(revision,Number(match.revision||fresh.revision||0));
+    let fresh=null;try{fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:matchId});match={...match,...(fresh.match||fresh)};revision=Math.max(revision,Number(match.revision||fresh.revision||0));}catch(_){/* De scorepost is al aanvaard; gebruik de RPC-respons als fallback. */}
+    const serverBust=d.bust===true||d.is_bust===true||wasManualBust||remainingBefore-score<0||(doubleOut&&(remainingBefore-score===1||(remainingBefore-score===0&&checkoutAttempts==='0')));
+    const legWinner=Number(match.player1_legs||0)>legsBefore1?1:Number(match.player2_legs||0)>legsBefore2?2:null;
+    recordMatchSummaryVisit(matchId,{side,score:serverBust?0:score,darts:dartsForVisit,bust:serverBust,checkout:!serverBust&&remainingBefore===score,checkoutValue:!serverBust&&remainingBefore===score?remainingBefore:null,legWinner,doubleOut});
     if(d.status==='awaiting_result_confirmation'||d.match_finished||match.status==='awaiting_result_confirmation'){await resultConfirm();return;}
-    renderScore();if(d.bust)status('Bust – score blijft behouden.');
+    renderScore();if(serverBust)status('Bust – score blijft behouden.');
   }catch(e){status(e.message);}
 }
-async function undo(){try{const d=await rpc('undo_darts_score',{p_device_token:token,p_match_id:match.id||match.match_id,p_expected_revision:revision});revision=Number(d.revision||revision+1);const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:match.id||match.match_id});match=fresh.match||fresh;revision=Number(match.revision||revision);entry='';renderScore();}catch(e){status(e.message);}}
+async function undo(){try{const id=match.id||match.match_id;const d=await rpc('undo_darts_score',{p_device_token:token,p_match_id:id,p_expected_revision:revision});revision=Number(d.revision||revision+1);const fresh=await rpc('get_board_match_state',{p_device_token:token,p_match_id:id});match=fresh.match||fresh;revision=Number(match.revision||revision);undoMatchSummaryVisit(id);entry='';renderScore();}catch(e){status(e.message);}}
 async function startConfirm(){
   const d=modal(`<h2>Wedstrijd starten</h2><p>Beide spelers moeten hun persoonlijke PIN bevestigen.</p><div class="field"><label>PIN ${esc(playerName(1))}</label><input id="pin1" type="password" inputmode="numeric" maxlength="4"></div><div class="field"><label>PIN ${esc(playerName(2))}</label><input id="pin2" type="password" inputmode="numeric" maxlength="4"></div><div class="actions"><button id="cancel">Annuleren</button><button id="confirm">Bevestig start</button></div>`);
   d.querySelector('#cancel').onclick=async()=>{d.remove();await loadHome();};

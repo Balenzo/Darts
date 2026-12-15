@@ -686,3 +686,21 @@ body{background:var(--be-black);color:var(--be-white)}
 @media(max-height:620px){.checkout-panel{padding:4px 8px}.checkout-panel-heading{font-size:9px}.checkout-route b{font-size:12px}.summary-score>div{padding:8px 6px}.summary-score>div>strong{font-size:38px}}
 
 .checkout-waiting{padding-top:5px;padding-bottom:5px}.checkout-waiting .checkout-none{margin:0;font-size:clamp(10px,1.2vh,12px);color:#c3c8ce}
+
+
+/* V7.10.22 – uitgebreid wedstrijdrapport in de stijl van dartsstatistiek-apps. */
+.dialog:has(.match-summary){width:min(780px,100%);max-height:94dvh;padding:14px;}
+.match-summary{gap:10px;text-align:center;}
+.summary-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left;}
+.summary-player-card{min-width:0;padding:10px;background:#1a2e49;border:1px solid #3c526d;border-radius:10px;color:#eaf1fa;display:grid;align-content:start;gap:8px;}
+.summary-player-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding-bottom:7px;border-bottom:1px solid #405675;}
+.summary-player-head>b{font-size:clamp(13px,1.8vh,18px);overflow-wrap:anywhere;}
+.summary-player-head>strong{grid-row:span 2;color:#ffb347;font-size:clamp(28px,4vh,42px);line-height:1;}
+.summary-player-head>small{font-size:10px;color:#9eb0c8;}
+.summary-stat-group{display:grid;gap:3px;}
+.summary-stat-group h3{margin:0 0 2px;color:#fff;font-size:clamp(12px,1.7vh,16px);font-weight:900;letter-spacing:.3px;}
+.summary-stat-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0;color:#aab8cf;font-size:clamp(10px,1.4vh,13px);line-height:1.25;}
+.summary-stat-row b{color:#f3f6fb;font-weight:700;font-variant-numeric:tabular-nums;}
+.summary-footnote{font-size:10px;line-height:1.35;}
+@media(max-width:520px){.summary-players{grid-template-columns:1fr;}.dialog:has(.match-summary){padding:10px;}.summary-player-card{padding:9px;}}
+@media(max-height:700px){.dialog:has(.match-summary){max-height:96dvh;padding:9px;}.match-summary{gap:7px;}.summary-player-card{gap:5px;padding:8px;}.summary-stat-row{padding:1px 0;}}
