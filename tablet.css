@@ -704,3 +704,33 @@ body{background:var(--be-black);color:var(--be-white)}
 .summary-footnote{font-size:10px;line-height:1.35;}
 @media(max-width:520px){.summary-players{grid-template-columns:1fr;}.dialog:has(.match-summary){padding:10px;}.summary-player-card{padding:9px;}}
 @media(max-height:700px){.dialog:has(.match-summary){max-height:96dvh;padding:9px;}.match-summary{gap:7px;}.summary-player-card{gap:5px;padding:8px;}.summary-stat-row{padding:1px 0;}}
+
+
+/* V7.10.23 – werkende individuele trainingsoefeningen */
+.league-help-link{display:block;margin:4px auto 10px;padding:7px 12px;border:1px solid #74420f;border-radius:20px;background:#17191b;color:#ffb347;font-size:12px}
+.league-help-link.hidden{display:none}
+.training-board{width:min(1100px,100%);margin:0 auto;padding:clamp(12px,2.4vw,24px);display:flex;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex-direction:column;gap:14px}
+.training-player{text-align:center;color:#ffb347;font-weight:800;font-size:clamp(16px,2.5vw,25px);margin:0}
+.training-target-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border:1px solid #8e4a12;border-radius:10px;background:linear-gradient(145deg,#292c2f,#17191b)}
+.training-target-head small{color:#c5c5c5;font-weight:800;letter-spacing:.08em}
+.training-target-head strong{font-size:clamp(28px,6vw,48px);color:#ffb347}
+.training-target-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.training-target-grid.training-doubles{grid-template-columns:repeat(5,minmax(0,1fr))}
+.training-target-grid button,.training-hit-grid button,.training-result-grid button{min-height:48px;border:1px solid #75400f;border-radius:8px;background:#202326;color:#fff;font-size:17px;font-weight:800}
+.training-target-grid button.selected,.training-hit-grid button.selected,.training-result-grid button.selected{background:#ff941f;color:#111;outline:2px solid #ffd08a}
+.training-target-select select{width:100%;min-height:48px;background:#202326;color:#fff;border:1px solid #a95813;border-radius:8px;padding:10px;font-size:18px}
+.training-hit-grid{display:grid;grid-template-columns:1fr repeat(4,58px);gap:8px;align-items:center}
+.training-hit-grid span{color:#ddd;font-weight:700}
+.training-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.training-live-stats,.training-complete-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.training-live-stats>div,.training-complete-stats>div{border:1px solid #45484b;border-radius:9px;padding:12px 8px;text-align:center;background:#202326}
+.training-live-stats b,.training-complete-stats b{display:block;font-size:clamp(22px,4vw,32px);color:#ffb347}
+.training-live-stats small,.training-complete-stats small{display:block;color:#ccc;font-size:12px}
+.training-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.training-actions button{min-height:52px;border:1px solid #ffb34d;border-radius:8px;background:#292c2f;color:#fff;font-weight:800}
+.training-actions button.primary{background:linear-gradient(180deg,#ff9b20,#e87508);color:#111}
+.training-hint{margin:0;color:#c5c5c5;text-align:center;font-size:13px}
+.training-complete{display:flex;flex-direction:column;gap:12px;text-align:center}
+.training-complete h3{margin:0;color:#ffb347}
+.training-complete p{color:#ddd}
+@media(max-width:520px){.training-target-grid.training-doubles{grid-template-columns:repeat(4,minmax(0,1fr))}.training-hit-grid{grid-template-columns:1fr repeat(4,44px)}.training-result-grid{grid-template-columns:1fr}}

@@ -1,18 +1,18 @@
-const APP_VERSION = '7.10.22';
+const APP_VERSION = '7.10.23';
 const CACHE_PREFIX = 'balenzo-darts-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=7.10.22',
-  './app.js?v=7.10.22',
-  './auth.js?v=7.10.22',
-  './push-config.js?v=7.10.22',
-  './notifications.js?v=7.10.22',
+  './style.css?v=7.10.23',
+  './app.js?v=7.10.23',
+  './auth.js?v=7.10.23',
+  './push-config.js?v=7.10.23',
+  './notifications.js?v=7.10.23',
   './manifest.json',
   './tablet.html',
-  './tablet.css?v=7.10.22',
-  './tablet.js?v=7.10.22',
+  './tablet.css?v=7.10.23',
+  './tablet.js?v=7.10.23',
   './tablet-manifest.json',
   './hero.jpg',
   './logo.png',
@@ -21,8 +21,8 @@ const PRECACHE = [
   './icon-512.png',
   './apple-touch-icon.png',
   './admin.html',
-  './admin.js?v=7.10.22',
-  './admin.css?v=7.10.22'
+  './admin.js?v=7.10.23',
+  './admin.css?v=7.10.23'
 ];
 
 self.addEventListener('install', event => {

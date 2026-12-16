@@ -2,7 +2,7 @@
 const SUPABASE_URL='https://yqrmubeihisuasgnvahn.supabase.co',SUPABASE_KEY='sb_publishable_vxx5T3477wTrysXB2P7Srg_AAgsCASD';
 const APP_URL='https://balenzo.github.io/Darts/';const TEST_BOARD_MODE=new URLSearchParams(location.search).get('test')==='3';const TOKEN_KEY='balenzo_dartboard_device_token_v1'+(TEST_BOARD_MODE?'_test3':'');
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sb,token,board,players=[],matches=[],match=null,activeMatchInfo=null,localFree=null,localFreeHistory=[],activeMatchId=null,revision=0,entry='',checkoutAttempts='Auto',dartsThrown=3,manualBust=false,refreshTimer,lastTabletInteraction=Date.now();
+let sb,token,board,players=[],matches=[],match=null,activeMatchInfo=null,localFree=null,localFreeHistory=[],activeMatchId=null,revision=0,entry='',checkoutAttempts='Auto',dartsThrown=3,manualBust=false,refreshTimer,lastTabletInteraction=Date.now(),trainingState=null;
 const app=$('#app');
 function rpc(name,args){return sb.rpc(name,args).then(({data,error})=>{if(error)throw error;return data;});}
 function shell(content){app.innerHTML=`<section class="screen">${content}</section>`;}
@@ -17,7 +17,7 @@ function canRefreshTabletHome(){
   return document.visibilityState==='visible' &&
     !!app.querySelector('.home-screen') &&
     !app.querySelector('.modal') &&
-    !match && !cricket && !localFree &&
+    !match && !cricket && !localFree && !trainingState &&
     Date.now()-lastTabletInteraction>=60000;
 }
 const ACTIVE_MATCH_STATUSES = new Set(['awaiting_start_confirmation','pending_start_confirmation','in_progress','paused','awaiting_result_confirmation']);
@@ -43,6 +43,7 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
     <button class="game-card" id="challenge"><span class="game-icon challenge-icon" aria-hidden="true">⚔</span><strong>Challenge match</strong><span class="game-description">Daag een clubspeler uit en<br>hou je statistieken bij.</span><span class="game-start">Starten <b>›</b></span></button>
     <button class="game-card" id="league"><span class="game-icon trophy-icon" aria-hidden="true">♜<b>★</b></span><strong>League</strong><span class="game-description">Speel je wedstrijd binnen<br>de Bal Enzo League.</span><span class="game-start">Starten <b>›</b></span></button>
   </section>
+  <button class="league-help-link hidden" id="league-help" type="button">Uitleg opnieuw bekijken</button>
   <h2 class="exercise-heading">Trainingsoefeningen</h2>
   <section class="exercise-grid" aria-label="Trainingsoefeningen">
     <button class="exercise-card" data-exercise="Scoring"><span>◎</span><b>Scoring</b><small>Train hoge scores (20, 19, 18).</small><em>Starten ›</em></button>
@@ -67,9 +68,17 @@ shell(`${top(board?.board_name||board?.name||'Dartbord',action)}
 </section><div class="status"></div>`);
 $('.screen').classList.add('home-screen');
 if(window.QRCode)new QRCode($('#qr'),{text:APP_URL,width:240,height:240,colorDark:'#08090b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#league').onclick=()=>showTabletTeaser('league');$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));if(activeMatchId){$('#resume-match')?.addEventListener('click',resumeActiveMatch);$('#reset-challenge')?.addEventListener('click',resetActiveChallenge);}
+$('#refresh').onclick=loadHome;$('#free').onclick=()=>choosePlayers(false);$('#challenge').onclick=()=>showTabletTeaser('challenge');$('#league').onclick=()=>showTabletTeaser('league');$('#league-help').onclick=()=>showTabletTeaser('league',true);$('#manage-exit').onclick=adminExit;document.querySelectorAll('[data-exercise]').forEach(b=>b.onclick=()=>exerciseInfo(b.dataset.exercise));
+const leagueIntroCount=Number(localStorage.getItem('balenzo_tablet_league_intro_count_v1')||0);if(leagueIntroCount>=5)$('#league-help')?.classList.remove('hidden');if(activeMatchId){$('#resume-match')?.addEventListener('click',resumeActiveMatch);$('#reset-challenge')?.addEventListener('click',resetActiveChallenge);}
 }
-function showTabletTeaser(kind){
+function showTabletTeaser(kind,manual=false){
+ if(kind==='league'&&!manual){
+  const key='balenzo_tablet_league_intro_count_v1';
+  const count=Number(localStorage.getItem(key)||0);
+  if(count>=5){showCompetitionMatches('league');return;}
+  const next=count+1;localStorage.setItem(key,String(next));
+  if(next>=5)$('#league-help')?.classList.remove('hidden');
+ }
  const info={
   league:{icon:'🏆',title:'Bal Enzo League',tag:'Strijd mee voor de titel!',body:'Een echte clubcompetitie met vaste tegenstanders, klassementen en promotie en degradatie. Speel je wedstrijden en probeer kampioen van jouw reeks te worden.',extra:'Nieuwe competitie start op 11 januari 2027.',cta:'Bekijk League-wedstrijden'},
   challenge:{icon:'⚔️',title:'Challenge Match',tag:'Daag iemand uit!',body:'Speel een rechtstreeks duel tegen een andere clubspeler. Kies een geplande uitdaging of start samen ter plekke een nieuwe wedstrijd. Geen competitieklassement, wel eer en persoonlijke statistieken.',extra:'Beide spelers bevestigen met hun persoonlijke PIN.',cta:'Verder naar Challenge Match'},
@@ -87,10 +96,11 @@ function showChallengeOptions(){
 function showCompetitionMatches(kind){const label=kind==='ladder'?'Ladder':kind==='challenge'?'Challenge match':'Bal Enzo League';const rows=matches.filter(m=>m.competition===kind&&['scheduled','pending'].includes(m.status));const d=modal(`<h2>${label} – geplande wedstrijden</h2><div class="match-list">${rows.length?rows.map(m=>`<button class="match-row" data-match="${esc(m.match_id||m.id)}"><span><b>${esc(m.player1_name||'Speler 1')} – ${esc(m.player2_name||'Speler 2')}</b><small>${esc(m.season_name||label)}${m.division_name?' · '+esc(m.division_name):''}${m.round_number?' · Ronde '+esc(m.round_number):''} · ${esc(m.starting_score||501)} · Best of ${esc(m.best_of||1)}</small></span><b>›</b></button>`).join(''):'<p class="empty">Geen beschikbare '+label.toLowerCase()+'wedstrijden op dit moment.</p>'}</div><div class="actions"><button id="close">Terug</button></div>`);d.querySelector('#close').onclick=()=>d.remove();d.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{d.remove();reserveMatch(b.dataset.match);});}
 function createOnsiteChallenge(){
  const opts=playerOptions();
- if(!opts){alert('Er zijn geen beschikbare clubspelers met een persoonlijke PIN.');return;}
- const d=modal(`<h2>Nieuwe challenge ter plekke</h2><div class="field"><label>Speler 1</label><select id="p1">${opts}</select></div><div class="field"><label>Speler 2</label><select id="p2">${opts}</select></div><div class="field"><label>Startscore</label><select id="start"><option>501</option><option>301</option><option>701</option></select></div><div class="field"><label>Best of</label><select id="best"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="9">9</option><option value="11">11</option><option value="13">13</option><option value="15">15</option><option value="17">17</option></select></div><div class="field"><label><input type="checkbox" id="double" checked style="width:auto;min-height:auto"> Double out</label></div><p class="notice">Beide spelers moeten een profiel en persoonlijke PIN hebben. De wedstrijd wordt automatisch aan hun statistieken gekoppeld.</p><div class="actions"><button id="cancel">Annuleren</button><button id="start-match">Start challenge</button></div>`);
+ if(!opts){alert('Er zijn geen actieve clubspelers met een gekoppeld app-account.');return;}
+ const d=modal(`<h2>Nieuwe challenge ter plekke</h2><div class="field"><label>Speler 1</label><select id="p1">${opts}</select></div><div class="field"><label>Speler 2</label><select id="p2">${opts}</select></div><div class="field"><label>Startscore</label><select id="start"><option>501</option><option>301</option><option>701</option></select></div><div class="field"><label>Best of</label><select id="best"><option value="1">1</option><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option><option value="9">9</option><option value="11">11</option><option value="13">13</option><option value="15">15</option><option value="17">17</option></select></div><div class="field"><label><input type="checkbox" id="double" checked style="width:auto;min-height:auto"> Double out</label></div><p class="notice">Alle actieve spelers met een app-account zijn zichtbaar. Een persoonlijke PIN is nodig om de Challenge te starten. Ontbreekt die? Stel hem eerst in via de app bij Profiel → Persoonlijke scorebord-PIN.</p><p class="status" id="challenge-pin-hint" role="status"></p><div class="actions"><button id="cancel">Annuleren</button><button id="start-match">Start challenge</button></div>`);
  d.querySelector('#cancel').onclick=()=>d.remove();
- d.querySelector('#start-match').onclick=async()=>{const p1=d.querySelector('#p1').value,p2=d.querySelector('#p2').value;if(!p1||!p2||p1===p2){alert('Kies twee verschillende spelers.');return;}const b=d.querySelector('#start-match');b.disabled=true;try{const r=await rpc('create_board_challenge_match',{p_device_token:token,p_player1_id:p1,p_player2_id:p2,p_starting_score:Number(d.querySelector('#start').value),p_best_of:Number(d.querySelector('#best').value),p_double_out:d.querySelector('#double').checked,p_starting_side:1});activeMatchId=r.match_id;activeMatchInfo={...r,competition:'challenge'};d.remove();await openMatch(r.match_id,r);}catch(e){b.disabled=false;alert(e.message||'Challenge kon niet gestart worden.');}};
+ const updateChallengePinHint=()=>{const missing=[d.querySelector('#p1'),d.querySelector('#p2')].filter(sel=>sel.value&&sel.selectedOptions[0]?.dataset.hasPin==='false').map(sel=>sel.selectedOptions[0].textContent.replace(' (PIN ontbreekt)',''));d.querySelector('#challenge-pin-hint').textContent=missing.length?'PIN ontbreekt bij: '+missing.join(' en ')+'. Stel de PIN in via Profiel → Persoonlijke scorebord-PIN.':'';};d.querySelector('#p1').onchange=updateChallengePinHint;d.querySelector('#p2').onchange=updateChallengePinHint;
+ d.querySelector('#start-match').onclick=async()=>{const s1=d.querySelector('#p1').selectedOptions[0],s2=d.querySelector('#p2').selectedOptions[0],p1=d.querySelector('#p1').value,p2=d.querySelector('#p2').value;if(!p1||!p2||p1===p2){alert('Kies twee verschillende spelers.');return;}const missing=[s1,s2].filter(o=>o?.dataset.hasPin==='false');if(missing.length){alert('Deze speler(s) hebben nog geen persoonlijke PIN: '+missing.map(o=>o.textContent.replace(' (PIN ontbreekt)','')).join(', ')+'.\n\nOpen de Bal Enzo Darts-app → Profiel → Persoonlijke scorebord-PIN. Stel daar eerst een PIN van 4 cijfers in.');return;}const b=d.querySelector('#start-match');b.disabled=true;try{const r=await rpc('create_board_challenge_match',{p_device_token:token,p_player1_id:p1,p_player2_id:p2,p_starting_score:Number(d.querySelector('#start').value),p_best_of:Number(d.querySelector('#best').value),p_double_out:d.querySelector('#double').checked,p_starting_side:1});activeMatchId=r.match_id;activeMatchInfo={...r,competition:'challenge'};d.remove();await openMatch(r.match_id,r);}catch(e){b.disabled=false;alert(e.message||'Challenge kon niet gestart worden.');}};
 }
 function choosePlayers(training,mode='practice'){
  const isFree=!training;
@@ -108,6 +118,45 @@ function choosePlayers(training,mode='practice'){
   else{const names=Array.from({length:Number(d.querySelector('#player-count').value)},(_,i)=>d.querySelector(`#guest${i+1}`).value.trim());if(names.some(x=>!x)){alert('Vul de namen van alle spelers in.');return;}if(new Set(names.map(x=>x.toLowerCase())).size!==names.length){alert('Elke speler moet een verschillende naam hebben.');return;}const game=d.querySelector('#gametype').value,best=Number(d.querySelector('#best')?.value||1),doubleOut=!!d.querySelector('#double')?.checked;if(game==='cricket'){d.remove();startCricket(names);}else if(names.length===2){try{const result=await rpc('create_practice_match',{p_device_token:token,p_player1_id:null,p_player2_id:null,p_guest1_name:names[0],p_guest2_name:names[1],p_starting_score:Number(game),p_best_of:best,p_double_out:doubleOut,p_starting_side:1,p_count_statistics:false});d.remove();await openMatch(result.match_id||result.id,result);}catch(e){alert(e.message);}}else{d.remove();startLocalFree(names,Number(game),best,doubleOut);}}
  };
 }
+const TRAINING_LABELS={scoring:'Scoring',doubles:'Dubbels',checkouts:'Checkouts',bullseye:'Bullseye'};
+const TRAINING_TARGETS={scoring:['20','19','18'],doubles:Array.from({length:20},(_,i)=>'D'+(i+1)),bullseye:['25','50']};
+const TRAINING_CHECKOUT_TARGETS=Array.from({length:130},(_,i)=>i+41).filter(n=>![159,162,163,165,166,168,169].includes(n));
+function exerciseInfo(label){
+ const type=Object.keys(TRAINING_LABELS).find(k=>TRAINING_LABELS[k].toLowerCase()===String(label).toLowerCase());
+ if(!type){alert('Deze trainingsoefening is niet beschikbaar.');return;}
+ const available=players.filter(p=>p.available!==false);
+ if(!available.length){alert('Er zijn geen actieve clubspelers met een gekoppeld app-account.');return;}
+ const options=available.map(p=>{const name=p.display_name||p.player_name||[p.first_name,p.last_name].filter(Boolean).join(' ');return `<option value="${esc(p.player_id||p.id)}" data-has-pin="${p.has_pin===false?'false':'true'}">${esc(name)}${p.has_pin===false?' (PIN ontbreekt)':''}</option>`;}).join('');
+ const d=modal(`<h2>${TRAINING_LABELS[type]} starten</h2><p>Je traint individueel. Iedere beurt wordt aan jouw spelersprofiel gekoppeld en verschijnt nadien bij Profiel → Mijn dartsstatistieken → Trainingsoefeningen.</p><div class="field"><label>Speler</label><select id="training-player">${options}</select></div><div class="field"><label>Persoonlijke PIN (4 cijfers)</label><input id="training-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4 cijfers"></div><p class="notice" id="training-pin-help">Een persoonlijke PIN is nodig om je identiteit te bevestigen en de training veilig aan jouw statistieken te koppelen.</p><div class="actions"><button id="training-cancel">Annuleren</button><button id="training-start" class="primary">Training starten</button></div>`);
+ const player=d.querySelector('#training-player'),hint=d.querySelector('#training-pin-help'),start=d.querySelector('#training-start');
+ const refreshHint=()=>{const missing=player.selectedOptions[0]?.dataset.hasPin==='false';hint.textContent=missing?'Deze speler heeft nog geen PIN. Stel die eerst in via de Bal Enzo Darts-app → Profiel → Persoonlijke scorebord-PIN.':'Je persoonlijke PIN is nodig om je identiteit te bevestigen en de training aan jouw statistieken te koppelen.';start.disabled=missing;};
+ player.onchange=refreshHint;refreshHint();
+ d.querySelector('#training-cancel').onclick=()=>d.remove();
+ start.onclick=async()=>{const playerId=player.value,pin=d.querySelector('#training-pin').value;if(!/^\d{4}$/.test(pin)){hint.textContent='Vul je persoonlijke PIN van exact 4 cijfers in.';return;}if(player.selectedOptions[0]?.dataset.hasPin==='false'){refreshHint();return;}start.disabled=true;hint.textContent='Training wordt gestart…';try{const r=await rpc('start_dart_training',{p_device_token:token,p_player_id:playerId,p_pin:pin,p_exercise_type:type});if(!r?.success||!r.session_id)throw Error(r?.message||r?.code||'Training kon niet gestart worden.');trainingState={sessionId:r.session_id,playerId,playerName:r.player_name||player.selectedOptions[0].textContent,type,rounds:Number(r.rounds||0),hits:Number(r.hits||0),dartsAttempted:Number(r.darts_attempted||0),successfulCheckouts:Number(r.successful_checkouts||0),target:type==='checkouts'?'41':(TRAINING_TARGETS[type][0]),hitsThisRound:0,checkoutResult:'miss',checkoutDarts:1};d.remove();renderTraining();}catch(e){hint.textContent=e.message;start.disabled=false;}};
+}
+function renderTraining(){
+ const t=trainingState;if(!t)return;const type=t.type,targets=TRAINING_TARGETS[type]||[];
+ const targetControl=type==='checkouts'?`<div class="training-target-select"><label>Te oefenen checkout<select id="training-target">${TRAINING_CHECKOUT_TARGETS.map(n=>`<option value="${n}" ${String(n)===String(t.target)?'selected':''}>${n}</option>`).join('')}</select></label></div>`:`<div class="training-target-grid ${type==='doubles'?'training-doubles':''}">${targets.map(v=>`<button type="button" data-training-target="${v}" class="${String(t.target)===String(v)?'selected':''}">${v==='25'?'Outer Bull (25)':v==='50'?'Bullseye (50)':v}</button>`).join('')}</div>`;
+ const checkoutControl=type==='checkouts'?`<div class="training-result-grid">${[['miss','Niet uitgegooid'],['1','Gelukt in 1 dart'],['2','Gelukt in 2 darts'],['3','Gelukt in 3 darts']].map(([v,label])=>`<button type="button" data-checkout-result="${v}" class="${String(t.checkoutResult)===v?'selected':''}">${label}</button>`).join('')}</div>`:`<div class="training-hit-grid"><span>Darts geraakt (op 3)</span>${[0,1,2,3].map(n=>`<button type="button" data-training-hits="${n}" class="${t.hitsThisRound===n?'selected':''}">${n}</button>`).join('')}</div>`;
+ shell(`${top('Training · '+TRAINING_LABELS[type],'<button class="smallbtn" id="training-stop">Stoppen</button>')}<section class="training-board"><p class="training-player">${esc(t.playerName)}</p><div class="training-target-head"><small>OEFENDOEL</small><strong>${type==='checkouts'?esc(t.target):esc(t.target==='25'?'Outer Bull · 25':t.target==='50'?'Bullseye · 50':t.target)}</strong></div>${targetControl}${checkoutControl}<div class="training-live-stats"><div><b>${t.rounds}</b><small>Beurten</small></div><div><b>${t.hits}</b><small>Treffers / finishes</small></div><div><b>${t.dartsAttempted}</b><small>Darts / pogingen</small></div><div><b>${t.dartsAttempted?Math.round(t.hits/t.dartsAttempted*100):0}%</b><small>Succes</small></div>${type==='checkouts'?`<div><b>${t.successfulCheckouts}</b><small>Checkouts gelukt</small></div>`:''}</div><p id="training-status" class="status" role="status">${esc(t.statusMessage||'Registreer na iedere beurt je resultaat.')}</p><div class="training-actions"><button id="training-save" class="primary">Beurt opslaan</button><button id="training-finish">Training afronden</button></div><p class="training-hint">Je kunt zoveel beurten oefenen als je wilt. Na afronden worden de resultaten aan het profiel van ${esc(t.playerName)} toegevoegd.</p></section>`);
+ $('#training-stop').onclick=()=>cancelTraining();
+ document.querySelectorAll('[data-training-target]').forEach(b=>b.onclick=()=>{t.target=b.dataset.trainingTarget;renderTraining();});
+ document.querySelectorAll('[data-training-hits]').forEach(b=>b.onclick=()=>{t.hitsThisRound=Number(b.dataset.trainingHits);renderTraining();});
+ document.querySelectorAll('[data-checkout-result]').forEach(b=>b.onclick=()=>{t.checkoutResult=b.dataset.checkoutResult;renderTraining();});
+ const checkoutSelect=$('#training-target');if(checkoutSelect)checkoutSelect.onchange=()=>{t.target=checkoutSelect.value;const head=document.querySelector('.training-target-head strong');if(head)head.textContent=t.target;};
+ $('#training-save').onclick=saveTrainingAttempt;$('#training-finish').onclick=finishTraining;
+}
+async function saveTrainingAttempt(){
+ const t=trainingState;if(!t)return;const button=$('#training-save'),message=$('#training-status');button.disabled=true;
+ try{
+  let args;if(t.type==='checkouts'){const success=t.checkoutResult!=='miss';args={p_device_token:token,p_session_id:t.sessionId,p_target:String(t.target),p_darts_attempted:1,p_hits:success?1:0,p_darts_used:success?Number(t.checkoutResult):null,p_success:success};}
+  else{args={p_device_token:token,p_session_id:t.sessionId,p_target:String(t.target),p_darts_attempted:3,p_hits:Number(t.hitsThisRound),p_darts_used:null,p_success:null};}
+  const r=await rpc('record_dart_training_attempt',args);t.rounds=Number(r.rounds??t.rounds+1);t.hits=Number(r.hits??t.hits+args.p_hits);t.dartsAttempted+=args.p_darts_attempted;if(t.type==='checkouts'&&args.p_hits===1)t.successfulCheckouts++;t.hitsThisRound=0;t.checkoutResult='miss';t.statusMessage='Beurt opgeslagen.';renderTraining();
+ }catch(e){message.textContent=e.message||'Resultaat kon niet worden opgeslagen.';button.disabled=false;}
+}
+async function cancelTraining(){const t=trainingState;if(!t)return;if(!confirm('Training stoppen zonder de resultaten in je statistieken op te nemen?'))return;try{await rpc('finish_dart_training',{p_device_token:token,p_session_id:t.sessionId,p_cancel:true});trainingState=null;await loadHome();}catch(e){alert(e.message||'Training kon niet gestopt worden.');}}
+async function finishTraining(){const t=trainingState;if(!t)return;if(!t.rounds){alert('Registreer eerst minstens één beurt.');return;}const button=$('#training-finish');button.disabled=true;try{const result=await rpc('finish_dart_training',{p_device_token:token,p_session_id:t.sessionId,p_cancel:false});trainingState=null;const pct=Number(result.hit_percentage||0).toFixed(1);const d=modal(`<div class="training-complete"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Training afgerond</h2><h3>${esc(t.playerName)} · ${TRAINING_LABELS[t.type]}</h3><div class="training-complete-stats"><div><b>${esc(result.rounds??t.rounds)}</b><small>Beurten</small></div><div><b>${esc(result.hits??t.hits)}/${esc(result.darts_attempted??t.dartsAttempted)}</b><small>Treffers / pogingen</small></div><div><b>${pct}%</b><small>Succespercentage</small></div>${t.type==='checkouts'?`<div><b>${esc(result.successful_checkouts??t.successfulCheckouts)}</b><small>Checkouts gelukt</small></div>`:''}</div><p>De training is opgeslagen bij de persoonlijke dartsstatistieken van ${esc(t.playerName)}.</p><button id="training-done" class="summary-home">Terug naar startscherm</button></div>`);d.querySelector('#training-done').onclick=async()=>{d.remove();await loadHome();};}catch(e){button.disabled=false;alert(e.message||'Training kon niet afgerond worden.');}}
+
 const CRICKET_TARGETS=[20,19,18,17,16,15,'B'];let cricket=null,cricketMultiplier=1,cricketHistory=[];
 function startCricket(names){if(!Array.isArray(names))names=[...arguments];cricket={names:[...names],marks:names.map(()=>({})),points:names.map(()=>0),side:1,darts:0,finished:false};CRICKET_TARGETS.forEach(t=>cricket.marks.forEach(m=>m[t]=0));cricketHistory=[];saveCricket();renderCricket();}
 function saveCricket(){}
@@ -144,13 +193,14 @@ function submitLocalFree(){
  renderLocalFree();if(bust)status('Bust – score blijft behouden.');else if(g.finished)showLocalFreeSummary(g);
 }
 function undoLocalFree(){if(!localFreeHistory.length)return;localFree=JSON.parse(localFreeHistory.pop());entry='';manualBust=false;renderLocalFree();}
-function playerOptions(){return players.filter(p=>p.available!==false&&p.has_pin!==false).map(p=>`<option value="${esc(p.player_id||p.id)}">${esc(p.display_name||p.player_name||[p.first_name,p.last_name].filter(Boolean).join(' '))}</option>`).join('');}
+function playerOptions(){return players.filter(p=>p.available!==false).map(p=>{const name=p.display_name||p.player_name||[p.first_name,p.last_name].filter(Boolean).join(' ');const missing=p.has_pin===false;return `<option value="${esc(p.player_id||p.id)}" data-has-pin="${missing?'false':'true'}">${esc(name)}${missing?' (PIN ontbreekt)':''}</option>`;}).join('');}
 async function loadHome(){
   try{
     const d=await rpc('app_get_tablet_home',{p_device_token:token});
     board=d.board||board;
     matches=Array.isArray(d.matches)?d.matches:(d.matches?.matches||[]);
     players=Array.isArray(d.players)?d.players:(d.players?.players||[]);
+    try{const roster=await rpc('get_board_players_with_pin',{p_device_token:token});if(Array.isArray(roster?.players))players=roster.players;}catch(e){console.warn('PIN-status spelers kon niet worden geladen:',e.message);}
     // Validate both the server's current-board pointer and the last known match.
     // Some home payloads omit a match that is still awaiting the two PINs; keeping
     // the previous ID lets the Challenge-only Reset remain available after Cancel.
