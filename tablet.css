@@ -981,3 +981,8 @@ body{background:var(--be-black);color:var(--be-white)}
 .dialog .checkout-back{background:linear-gradient(180deg,#33383d,#202326)!important;border-color:#a95813!important;color:#ffbd75!important;}
 .dialog .checkout-undo{background:linear-gradient(180deg,#6e2923,#4a1916)!important;border-color:#b94a36!important;color:#fff!important;}
 .checkout-back-hint{margin:7px 0 0;color:#c9c9c9;font-size:12px;text-align:center;}
+
+/* V7.10.29: a clear, full-width Back button directly below checkout choices. */
+.checkout-darts-choice{margin-bottom:12px;}
+.dialog button.checkout-back{display:block;width:100%;min-height:54px;margin:0;padding:13px 18px;font-size:clamp(17px,2.2vh,22px);font-weight:800;background:linear-gradient(180deg,#33383d,#202326)!important;border:1px solid #ff941f!important;border-radius:8px;color:#fff!important;box-shadow:0 0 0 1px #0005 inset;}
+.dialog button.checkout-back:active{background:#ff941f!important;color:#111!important;}

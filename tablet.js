@@ -316,7 +316,7 @@ function showLocalFreeSummary(game){
 function askCheckoutDarts(onChoose){
  if(checkoutPromptOpen)return;
  checkoutPromptOpen=true;
- const d=modal(`<h2>Hoeveel darts had je nodig?</h2><p>Je hebt uitgegooid. Duid aan hoeveel darts je in deze laatste beurt gebruikte.</p><div class="checkout-darts-choice">${[1,2,3].map(n=>`<button data-checkout-darts="${n}">${n} ${n===1?'dart':'darts'}</button>`).join('')}</div><div class="checkout-prompt-actions"><button type="button" class="checkout-back" id="checkout-back">Terug naar score</button><button type="button" class="checkout-undo" id="checkout-undo">↶ Ongedaan</button></div><p class="checkout-back-hint">Terug laat je invoer staan om aan te passen. Ongedaan wist deze nog niet bevestigde score.</p>`);
+ const d=modal(`<h2>Hoeveel darts had je nodig?</h2><p>Je hebt uitgegooid. Duid aan hoeveel darts je in deze laatste beurt gebruikte.</p><div class="checkout-darts-choice">${[1,2,3].map(n=>`<button data-checkout-darts="${n}">${n} ${n===1?'dart':'darts'}</button>`).join('')}</div><button type="button" class="checkout-back" id="checkout-back">Terug</button>`);
  d.querySelectorAll('[data-checkout-darts]').forEach(b=>b.onclick=()=>{
   const n=Number(b.dataset.checkoutDarts);
   checkoutPromptOpen=false;
@@ -328,15 +328,6 @@ function askCheckoutDarts(onChoose){
   d.remove();
   const field=$('#entry');
   if(field)field.textContent=entry||'Voer score in';
- };
- d.querySelector('#checkout-undo').onclick=()=>{
-  checkoutPromptOpen=false;
-  d.remove();
-  entry='';
-  manualBust=false;
-  const field=$('#entry');
-  if(field)field.textContent='Voer score in';
-  status('De nog niet bevestigde score is gewist.');
  };
 }
 function submitLocalFree(dartsOverride=null){
