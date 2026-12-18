@@ -734,3 +734,65 @@ body{background:var(--be-black);color:var(--be-white)}
 .training-complete h3{margin:0;color:#ffb347}
 .training-complete p{color:#ddd}
 @media(max-width:520px){.training-target-grid.training-doubles{grid-template-columns:repeat(4,minmax(0,1fr))}.training-hit-grid{grid-template-columns:1fr repeat(4,44px)}.training-result-grid{grid-template-columns:1fr}}
+
+
+/* V7.10.24 – lokale dartspellen, laatste beurt en opvallende stopbediening */
+.stop-match-button,
+.home-tool.stop-match-tool{
+  background:linear-gradient(180deg,#ef5145,#b91f26)!important;
+  border:1px solid #ff8e83!important;
+  color:#fff!important;
+  font-weight:900!important;
+  box-shadow:0 0 0 1px #7f171b inset,0 2px 8px #0008;
+}
+.stop-match-button{padding:7px 12px!important;font-size:clamp(11px,1.35vh,14px)!important;}
+.home-tool.stop-match-tool{width:auto;min-width:76px;height:34px;padding:0 9px!important;border-radius:8px;font-size:clamp(10px,1.25vh,13px)!important;line-height:1.1;}
+.home-tool.resume-match-tool{width:auto;min-width:72px;padding:0 8px!important;font-size:clamp(10px,1.2vh,13px)!important;}
+.top .stop-match-button:active,.home-tool.stop-match-tool:active{background:#92171d!important;transform:translateY(1px);}
+.last-visit{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:7px 11px;background:linear-gradient(90deg,#2c1c0c,#191a1b);border:1px solid #a95813;border-radius:7px;color:#fff;font-size:clamp(12px,1.5vh,16px);font-variant-numeric:tabular-nums;}
+.last-visit b{color:#ffb347;font-size:clamp(10px,1.2vh,12px);letter-spacing:.04em;white-space:nowrap;}
+.last-visit span{font-weight:800;text-align:right;}
+.game-select-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;}
+.game-select-row select{min-width:0;}
+.game-select-row button{min-height:44px;padding:8px 14px;border:1px solid #d17a20;border-radius:8px;background:#28211a;color:#ffbd75;font-weight:800;}
+.tactics-number-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:8px 0;}
+.tactics-number-grid label{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:8px 4px;border:1px solid #75400f;border-radius:7px;background:#202326;color:#fff;font-weight:800;}
+.tactics-number-grid input{width:18px;min-height:18px;accent-color:#ff941f;}
+.mini-board,.cricket-board{width:min(1200px,100%);margin:0 auto;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:clamp(8px,1.2vh,14px);padding:clamp(6px,1.2vh,12px);}
+.mini-player-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));}
+.mini-player{min-width:0;display:grid;gap:3px;align-content:center;text-align:center;padding:9px 5px;background:linear-gradient(145deg,#292c2f,#17191b);border:1px solid #4d4d4d;border-radius:8px;color:#fff;}
+.mini-player b{font-size:clamp(11px,1.5vh,16px);overflow-wrap:anywhere;}
+.mini-player strong{font-size:clamp(25px,4.2vh,44px);color:#ffb347;line-height:1.05;font-variant-numeric:tabular-nums;}
+.mini-player small{font-size:clamp(9px,1.15vh,12px);color:#c8c8c8;}
+.mini-player.active{border:2px solid #ff941f;background:linear-gradient(145deg,#3b2917,#171411);}
+.mini-player.eliminated{opacity:.42;filter:grayscale(1);}
+.mini-turn,.mini-current-target{padding:10px;text-align:center;border:1px solid #75400f;border-radius:8px;background:#202326;color:#fff;font-size:clamp(14px,2vh,20px);font-weight:800;}
+.mini-current-target{color:#ffb347;}
+.mini-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;}
+.mini-actions button,.mini-footer button,.mini-control-row select{min-height:48px;padding:8px;border:1px solid #a95813;border-radius:8px;background:linear-gradient(145deg,#292c2f,#17191b);color:#fff;font-weight:800;font-size:clamp(12px,1.6vh,17px);}
+.mini-control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mini-actions button:active,.mini-footer button:active{background:#f58212;color:#111;}
+.mini-hint,.mini-board .status{color:#c9c9c9;text-align:center;font-size:clamp(10px,1.3vh,13px);line-height:1.35;}
+.mini-tactics-board{display:grid;gap:3px;overflow-x:auto;}
+.mini-tactics-head,.mini-tactics-row{display:grid;grid-template-columns:minmax(48px,.6fr) repeat(auto-fit,minmax(70px,1fr));gap:3px;}
+.mini-tactics-head>* ,.mini-tactics-row>*{padding:7px 4px;text-align:center;background:#202326;border:1px solid #5b3b20;border-radius:4px;font-size:clamp(10px,1.2vh,13px);}
+.mini-tactics-head>*{color:#ffb347;}
+.mini-tactics-row>b{color:#ffbd75;}
+.mini-tactics-row span{letter-spacing:2px;color:#ff941f;font-weight:900;}
+.mini-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:auto;}
+.mini-winner,.cricket-winner{padding:12px;border:1px solid #d07b24;border-radius:9px;background:#352310;color:#ffc16d;text-align:center;font-size:clamp(18px,3vh,28px);font-weight:900;}
+.checkout-darts-choice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+.checkout-darts-choice button{min-height:64px;font-size:clamp(17px,2.4vh,24px);font-weight:900;}
+.checkout-darts-choice button:active{background:#ff941f;color:#111;}
+.keypad button,.mini-actions button,.cricket-entry button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+@media(max-width:700px){
+ .home-screen>.top{gap:5px;}
+ .home-screen>.top .home-tool.stop-match-tool{min-width:67px;padding:0 6px!important;font-size:10px!important;}
+ .home-screen>.top .home-tool.resume-match-tool{min-width:60px;padding:0 6px!important;font-size:10px!important;}
+ .home-screen>.top .smallbtn{padding:5px 6px;font-size:10px;}
+ .mini-player-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ .mini-footer{grid-template-columns:1fr 1fr;}
+ .mini-footer button:last-child{grid-column:1/-1;}
+ .tactics-number-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media(max-height:620px){.mini-board,.cricket-board{gap:6px;padding:4px}.mini-player{padding:5px}.mini-player strong{font-size:24px}.mini-actions button,.mini-footer button{min-height:40px}.last-visit{min-height:30px;padding:5px 8px;}}
