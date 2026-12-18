@@ -1,4 +1,4 @@
-/* Bal Enzo Darts tablet client · V7.10.27 */
+/* Bal Enzo Darts tablet client · V7.10.28 */
 (()=>{'use strict';
 const SUPABASE_URL='https://yqrmubeihisuasgnvahn.supabase.co',SUPABASE_KEY='sb_publishable_vxx5T3477wTrysXB2P7Srg_AAgsCASD';
 const APP_URL='https://balenzo.github.io/Darts/';const TEST_BOARD_MODE=new URLSearchParams(location.search).get('test')==='3';const TOKEN_KEY='balenzo_dartboard_device_token_v1'+(TEST_BOARD_MODE?'_test3':'');
@@ -313,7 +313,32 @@ function showLocalFreeSummary(game){
   const d=modal(`<div class="match-summary"><p class="summary-kicker">BAL ENZO DARTS</p><h2>Wedstrijdsamenvatting</h2><p class="summary-format">Vrij spelen · ${Number(game.starting)} · Best of ${Number(game.best)}${game.doubleOut?' · Double Out':' · Straight Out'}</p><div class="summary-winner">🏆 ${esc(winnerName)} wint de wedstrijd</div><div class="summary-players">${playersHtml}</div><p class="summary-footnote">Statistieken zijn opgebouwd uit de geregistreerde beurten op dit scorebord. Doubles Hit telt geslaagde checkout-dubbels; losse dubbelhits worden niet afzonderlijk geregistreerd.</p><button id="summary-home" class="summary-home">Terug naar startscherm</button></div>`);
   d.querySelector('#summary-home').onclick=()=>{d.remove();localFree=null;home();};
 }
-function askCheckoutDarts(onChoose){if(checkoutPromptOpen)return;checkoutPromptOpen=true;const d=modal(`<h2>Hoeveel darts had je nodig?</h2><p>Je hebt uitgegooid. Duid aan hoeveel darts je in deze laatste beurt gebruikte.</p><div class="checkout-darts-choice">${[1,2,3].map(n=>`<button data-checkout-darts="${n}">${n} ${n===1?'dart':'darts'}</button>`).join('')}</div>`);d.querySelectorAll('[data-checkout-darts]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.checkoutDarts);checkoutPromptOpen=false;d.remove();onChoose(n);});}
+function askCheckoutDarts(onChoose){
+ if(checkoutPromptOpen)return;
+ checkoutPromptOpen=true;
+ const d=modal(`<h2>Hoeveel darts had je nodig?</h2><p>Je hebt uitgegooid. Duid aan hoeveel darts je in deze laatste beurt gebruikte.</p><div class="checkout-darts-choice">${[1,2,3].map(n=>`<button data-checkout-darts="${n}">${n} ${n===1?'dart':'darts'}</button>`).join('')}</div><div class="checkout-prompt-actions"><button type="button" class="checkout-back" id="checkout-back">Terug naar score</button><button type="button" class="checkout-undo" id="checkout-undo">↶ Ongedaan</button></div><p class="checkout-back-hint">Terug laat je invoer staan om aan te passen. Ongedaan wist deze nog niet bevestigde score.</p>`);
+ d.querySelectorAll('[data-checkout-darts]').forEach(b=>b.onclick=()=>{
+  const n=Number(b.dataset.checkoutDarts);
+  checkoutPromptOpen=false;
+  d.remove();
+  onChoose(n);
+ });
+ d.querySelector('#checkout-back').onclick=()=>{
+  checkoutPromptOpen=false;
+  d.remove();
+  const field=$('#entry');
+  if(field)field.textContent=entry||'Voer score in';
+ };
+ d.querySelector('#checkout-undo').onclick=()=>{
+  checkoutPromptOpen=false;
+  d.remove();
+  entry='';
+  manualBust=false;
+  const field=$('#entry');
+  if(field)field.textContent='Voer score in';
+  status('De nog niet bevestigde score is gewist.');
+ };
+}
 function submitLocalFree(dartsOverride=null){
  const g=localFree;if(!g||!entry)return;const score=Number(entry);if(score>180){status('Een beurt kan maximaal 180 punten zijn.');return;}const i=g.side,remain=g.scores[i],next=remain-score;const predictedBust=manualBust||next<0||(g.doubleOut&&next===1)||(g.doubleOut&&next===0&&checkoutAttempts==='0');if(!predictedBust&&next===0&&dartsOverride===null){askCheckoutDarts(n=>submitLocalFree(n));return;}
  const dartsForVisit=dartsOverride??3;localFreeHistory.push(JSON.stringify(g));const bust=predictedBust;const checkout=!bust&&next===0;

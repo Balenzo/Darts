@@ -821,7 +821,7 @@ body{background:var(--be-black);color:var(--be-white)}
 @media(max-width:420px){.entry{grid-template-columns:minmax(0,1fr) minmax(88px,auto);gap:5px}.entry .undo.undo-labeled{min-width:88px;padding:4px 5px;font-size:12px;}}
 
 
-/* V7.10.27 – opgeschoonde, vaste scorebordindeling voor lokale en online X01-wedstrijden */
+/* V7.10.28 – opgeschoonde, vaste scorebordindeling voor lokale en online X01-wedstrijden */
 .local-free-head,
 .match-score-head{
   display:grid;
@@ -974,3 +974,10 @@ body{background:var(--be-black);color:var(--be-white)}
   .local-free-scores,.match-scores{min-height:105px;}
   .local-free-score,.match-score-value{font-size:clamp(54px,14vh,88px);}
 }
+
+/* V7.10.28: provide return and undo actions in the checkout-darts prompt. */
+.checkout-prompt-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.checkout-prompt-actions button{width:100%;min-height:48px;font-size:clamp(14px,1.9vh,18px);}
+.dialog .checkout-back{background:linear-gradient(180deg,#33383d,#202326)!important;border-color:#a95813!important;color:#ffbd75!important;}
+.dialog .checkout-undo{background:linear-gradient(180deg,#6e2923,#4a1916)!important;border-color:#b94a36!important;color:#fff!important;}
+.checkout-back-hint{margin:7px 0 0;color:#c9c9c9;font-size:12px;text-align:center;}
