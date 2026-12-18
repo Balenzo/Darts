@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#08090b"><title>Bal Enzo Darts · Dartbord</title><link rel="manifest" href="tablet-manifest.json"><link rel="stylesheet" href="tablet.css?v=7.10.24"><script>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#08090b"><title>Bal Enzo Darts · Dartbord</title><link rel="manifest" href="tablet-manifest.json"><link rel="stylesheet" href="tablet.css?v=7.10.27"><script>
 (function () {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const hadController = Boolean(navigator.serviceWorker.controller);
@@ -17,21 +17,11 @@
         scope: './',
         updateViaCache: 'none'
       });
-      registration.addEventListener('updatefound', function () {
-        const worker = registration.installing;
-        if (!worker) return;
-        worker.addEventListener('statechange', function () {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-            worker.postMessage({ type: 'SKIP_WAITING' });
-          }
-        });
-      });
+      // Updates remain waiting while any scoreboard tab is open. This prevents
+      // a live match from being interrupted by an automatic controller change.
       // Force a check on every app launch instead of waiting for the browser's
       // periodic service-worker update interval.
       await registration.update().catch(function () {});
-      if (registration.waiting && navigator.serviceWorker.controller) {
-        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
       return registration;
     } catch (error) {
       console.warn('Bal Enzo updatecontrole mislukt:', error);
@@ -39,4 +29,4 @@
     }
   })();
 })();
-</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script defer src="tablet.js?v=7.10.24"></script></head><body><main id="app"><p class="loading">Bal Enzo Darts laden…</p></main></body></html>
+</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script defer src="tablet.js?v=7.10.27"></script></head><body><main id="app"><p class="loading">Bal Enzo Darts laden…</p></main></body></html>

@@ -796,3 +796,181 @@ body{background:var(--be-black);color:var(--be-white)}
  .tactics-number-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
 }
 @media(max-height:620px){.mini-board,.cricket-board{gap:6px;padding:4px}.mini-player{padding:5px}.mini-player strong{font-size:24px}.mini-actions button,.mini-footer button{min-height:40px}.last-visit{min-height:30px;padding:5px 8px;}}
+
+
+/* V7.10.25 – overzichtelijke vrije-wedstrijdweergave */
+.local-free-head .player-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;padding:6px 4px;line-height:1.15;font-size:clamp(12px,1.8vh,18px)!important;overflow-wrap:anywhere;}
+.local-free-head .player-head small{color:#ffb347;font-size:clamp(9px,1.15vh,12px);font-weight:900;letter-spacing:.08em;}
+.local-free-legs{display:grid;gap:4px;min-height:32px;padding:4px 6px;background:#1d2022;border:1px solid #6f3b12;}
+.local-free-leg{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;color:#c5c5c5;font-size:clamp(10px,1.25vh,13px);}
+.local-free-leg span{font-size:clamp(9px,1.1vh,11px);font-weight:800;letter-spacing:.06em;color:#d5a16b;}
+.local-free-leg b{min-width:24px;padding:2px 7px;text-align:center;background:#e87508;color:#111;border-radius:3px;font-size:clamp(12px,1.5vh,16px);}
+.local-free-card{flex-direction:column;gap:0;min-width:0;padding:8px 3px;}
+.local-free-score{display:block;max-width:100%;line-height:1;font-weight:300;letter-spacing:-3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.local-free-sidekeys{grid-template-rows:repeat(3,minmax(0,1fr));}
+.local-free-sidekeys button{min-height:0;font-size:clamp(12px,1.7vh,17px);line-height:1.15;padding:5px 3px;}
+@media(max-width:520px){.local-free-head .player-head{padding:5px 2px}.local-free-score{letter-spacing:-2px}.local-free-leg{gap:4px}}
+
+
+/* V7.10.26 – expliciete, goed zichtbare knop voor de laatste beurt ongedaan maken */
+.entry{grid-template-columns:minmax(0,1fr) minmax(100px,auto);}
+.entry .undo.undo-labeled{width:auto;min-width:100px;height:58px;padding:5px 9px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #a95813;border-radius:7px;background:linear-gradient(180deg,#30251a,#1d1712);color:#ffb347;font-size:clamp(12px,1.45vh,16px);font-weight:900;white-space:nowrap;}
+.entry .undo.undo-labeled span:first-child{font-size:clamp(20px,2.4vh,28px);line-height:1;}
+.entry .undo.undo-labeled:disabled{opacity:.35;filter:grayscale(.4);}
+.entry .undo.undo-labeled:not(:disabled):active{background:#ff941f;color:#111;transform:translateY(1px);}
+@media(max-width:420px){.entry{grid-template-columns:minmax(0,1fr) minmax(88px,auto);gap:5px}.entry .undo.undo-labeled{min-width:88px;padding:4px 5px;font-size:12px;}}
+
+
+/* V7.10.27 – opgeschoonde, vaste scorebordindeling voor lokale en online X01-wedstrijden */
+.local-free-head,
+.match-score-head{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  flex:0 0 auto;
+  min-height:0;
+  align-items:stretch;
+}
+.local-player-head,
+.match-player-head{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  min-height:58px;
+  padding:7px 9px!important;
+  border:1px solid #8e4a12!important;
+  border-top:2px solid #e87508!important;
+  border-radius:6px;
+  background:linear-gradient(145deg,#24272a,#151719)!important;
+  text-align:left;
+  overflow:hidden;
+}
+.local-player-head.is-turn,
+.match-player-head.is-turn{
+  background:linear-gradient(145deg,#3b2917,#1b1712)!important;
+  box-shadow:inset 0 0 0 1px #e87508;
+}
+.local-player-identity,
+.match-player-identity{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  min-width:0;
+}
+.local-player-name,
+.match-player-name{
+  display:block;
+  max-width:100%;
+  color:#fff;
+  font-size:clamp(13px,1.9vh,18px);
+  font-weight:900;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+.local-player-turn,
+.match-player-turn{
+  display:block;
+  color:#ffb347;
+  font-size:clamp(9px,1.15vh,11px);
+  font-weight:900;
+  letter-spacing:.08em;
+  line-height:1.1;
+}
+.local-player-legs,
+.match-player-legs{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  min-width:43px;
+  padding:3px 7px;
+  border:1px solid #75400f;
+  border-radius:5px;
+  background:#202326;
+}
+.local-player-legs small,
+.match-player-legs small{
+  color:#d5a16b;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.08em;
+  line-height:1;
+}
+.local-player-legs b,
+.match-player-legs b{
+  display:block;
+  color:#111;
+  background:#e87508;
+  border-radius:3px;
+  min-width:25px;
+  padding:2px 6px;
+  text-align:center;
+  font-size:clamp(14px,1.7vh,18px);
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.local-free-scores,
+.match-scores{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  flex:1 1 0;
+  min-height:clamp(125px,20vh,190px);
+  align-items:stretch;
+}
+.local-free-card,
+.match-scores .score-card{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  padding:8px 4px;
+  overflow:hidden;
+  text-align:center;
+}
+.local-free-score,
+.match-score-value{
+  display:block;
+  max-width:100%;
+  color:inherit;
+  font-size:clamp(60px,16vh,118px);
+  font-weight:300;
+  line-height:1;
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.local-free-count-3 .local-free-score,
+.local-free-count-4 .local-free-score{font-size:clamp(46px,10vh,78px);}
+.local-free-count-5 .local-free-score,
+.local-free-count-6 .local-free-score,
+.local-free-count-7 .local-free-score,
+.local-free-count-8 .local-free-score{font-size:clamp(34px,7vh,58px);}
+.local-free-count-5,
+.local-free-count-6,
+.local-free-count-7,
+.local-free-count-8{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+.local-free-count-3,
+.local-free-count-4{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+.local-free-head .local-player-head{min-height:54px;}
+.local-free-head .local-player-name{font-size:clamp(12px,1.65vh,16px);}
+.local-free-head .local-player-legs{min-width:38px;padding:3px 5px;}
+.local-free-head .local-player-legs b{min-width:22px;}
+@media(max-width:520px){
+  .local-player-head,.match-player-head{min-height:52px;padding:5px 6px!important;gap:5px;}
+  .local-player-name,.match-player-name{font-size:clamp(12px,1.65vh,15px);}
+  .local-player-legs,.match-player-legs{min-width:37px;padding:3px 4px;}
+  .local-free-score,.match-score-value{font-size:clamp(58px,15vh,108px);}
+}
+@media(max-height:620px){
+  .local-player-head,.match-player-head{min-height:46px;padding:4px 6px!important;}
+  .local-free-scores,.match-scores{min-height:105px;}
+  .local-free-score,.match-score-value{font-size:clamp(54px,14vh,88px);}
+}

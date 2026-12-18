@@ -1,18 +1,18 @@
-const APP_VERSION = '7.10.24';
+const APP_VERSION = '7.10.27';
 const CACHE_PREFIX = 'balenzo-darts-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=7.10.24',
-  './app.js?v=7.10.24',
-  './auth.js?v=7.10.24',
-  './push-config.js?v=7.10.24',
-  './notifications.js?v=7.10.24',
+  './style.css?v=7.10.27',
+  './app.js?v=7.10.27',
+  './auth.js?v=7.10.27',
+  './push-config.js?v=7.10.27',
+  './notifications.js?v=7.10.27',
   './manifest.json',
   './tablet.html',
-  './tablet.css?v=7.10.24',
-  './tablet.js?v=7.10.24',
+  './tablet.css?v=7.10.27',
+  './tablet.js?v=7.10.27',
   './tablet-manifest.json',
   './hero.jpg',
   './logo.png',
@@ -21,8 +21,8 @@ const PRECACHE = [
   './icon-512.png',
   './apple-touch-icon.png',
   './admin.html',
-  './admin.js?v=7.10.24',
-  './admin.css?v=7.10.24'
+  './admin.js?v=7.10.27',
+  './admin.css?v=7.10.27'
 ];
 
 self.addEventListener('install', event => {
@@ -35,7 +35,7 @@ self.addEventListener('install', event => {
       if (!response.ok) throw new Error(`Precache failed (${response.status}): ${asset}`);
       await cache.put(request, response);
     }
-    await self.skipWaiting();
+    // Do not skip the waiting phase: a live scoreboard must never be reloaded mid-match.
   })());
 });
 
@@ -47,10 +47,6 @@ self.addEventListener('activate', event => {
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
-});
-
-self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', event => {
