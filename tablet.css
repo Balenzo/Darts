@@ -986,3 +986,19 @@ body{background:var(--be-black);color:var(--be-white)}
 .checkout-darts-choice{margin-bottom:12px;}
 .dialog button.checkout-back{display:block;width:100%;min-height:54px;margin:0;padding:13px 18px;font-size:clamp(17px,2.2vh,22px);font-weight:800;background:linear-gradient(180deg,#33383d,#202326)!important;border:1px solid #ff941f!important;border-radius:8px;color:#fff!important;box-shadow:0 0 0 1px #0005 inset;}
 .dialog button.checkout-back:active{background:#ff941f!important;color:#111!important;}
+
+
+/* V7.10.30 – vergrote scores in het scorevak voor twee spelers. */
+.local-free-count-2 .local-free-score,
+.match-score-value{
+  font-size:clamp(74px,18vh,132px);
+  letter-spacing:-.06em;
+}
+@media(max-width:520px){
+  .local-free-count-2 .local-free-score,
+  .match-score-value{font-size:clamp(72px,17.5vh,124px);}
+}
+@media(max-height:620px){
+  .local-free-count-2 .local-free-score,
+  .match-score-value{font-size:clamp(68px,17vh,116px);}
+}
