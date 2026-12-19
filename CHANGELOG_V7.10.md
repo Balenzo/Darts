@@ -48,3 +48,8 @@ Voer `supabase/sql/v7.10-kalender-reservaties-league-betalingen.sql` één keer 
 - Een open formulier blijft zichtbaar terwijl de ADO-status op de achtergrond wordt bijgewerkt.
 - Laden, geen beschikbare borden, geen planbare wedstrijd en serverfouten geven telkens een zichtbare melding met een sluitknop.
 - De service-worker-cache is verhoogd naar V7.10.2 om oude kalenderbestanden te vervangen.
+
+
+## V7.10.32
+- Hersteld: de statische laptop-preview gebruikt nu dezelfde twee-spelersklasse als het live scorebord, zodat de grotere scoreweergave ook in de preview zichtbaar is.
+- Cache- en assetversie bijgewerkt naar 7.10.32.
