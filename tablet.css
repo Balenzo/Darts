@@ -988,17 +988,26 @@ body{background:var(--be-black);color:var(--be-white)}
 .dialog button.checkout-back:active{background:#ff941f!important;color:#111!important;}
 
 
-/* V7.10.31 – scores duidelijk groter in de beschikbare scorevakken. */
+/* V7.10.33 – substantially enlarge the two-player score digits. */
 .local-free-count-2 .local-free-score,
-.match-score-value{
-  font-size:clamp(88px,22vh,144px);
-  letter-spacing:-.075em;
+.match-scores .match-score-value{
+  font-size:clamp(124px,26vh,180px)!important;
+  line-height:.9!important;
+  letter-spacing:-.075em!important;
+  transform:scaleX(.82) scaleY(1.32);
+  transform-origin:center;
 }
 @media(max-width:520px){
   .local-free-count-2 .local-free-score,
-  .match-score-value{font-size:clamp(88px,22vh,144px);}
+  .match-scores .match-score-value{
+    font-size:clamp(116px,25vh,170px)!important;
+    transform:scaleX(.68) scaleY(1.30);
+  }
 }
 @media(max-height:620px){
   .local-free-count-2 .local-free-score,
-  .match-score-value{font-size:clamp(80px,22vh,132px);}
+  .match-scores .match-score-value{
+    font-size:clamp(104px,23vh,150px)!important;
+    transform:scaleX(.78) scaleY(1.18);
+  }
 }
