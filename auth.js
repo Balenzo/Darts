@@ -135,13 +135,14 @@ async function renderLeagueOverview(section){
   <p>Je spreekt zelf met je tegenstanders af wanneer jullie spelen en plant de wedstrijden in via de kalender in de app.</p>
   <p><strong>Inschrijven kan gewoon met je app-account.</strong> Een apart clubspelersprofiel is niet nodig. Een ADO-koppeling is optioneel. Voor de wedstrijdtablet stel je na je inschrijving een persoonlijke PIN van vier cijfers in.</p>
   <p><strong>Belangrijk:</strong> schrijf je je in voor de Bal Enzo League, dan engageer je je om alle wedstrijden van die ronde te spelen. Zo blijft de competitie eerlijk en kan elke ronde vlot verlopen.</p>
-  <button class="auth-primary" id="league-show-roster">Ik heb de uitleg gelezen – bekijk de inschrijvingen</button>
+  <button class="auth-primary" id="league-show-roster">Uitleg sluiten</button>
  </section>`;
- section.innerHTML=`<button class="back" data-go="competities">‹ Competities</button><h1>Bal Enzo League</h1>${intro}<div id="league-roster" class="notice" hidden></div>`;
+ section.innerHTML=`<button class="back" data-go="competities">‹ Competities</button><h1>Bal Enzo League</h1>${intro}<div id="league-roster" class="notice">Inschrijvingen laden…</div>`;
  const introBox=section.querySelector('.league-intro'), roster=section.querySelector('#league-roster');
- if(!showLeagueIntro){const reopen=document.createElement('button');reopen.type='button';reopen.className='auth-secondary league-reopen-intro';reopen.id='league-reopen-intro';reopen.textContent='Uitleg opnieuw bekijken';introBox.before(reopen);reopen.onclick=()=>{introBox.hidden=false;reopen.remove();introBox.scrollIntoView({behavior:'smooth',block:'start'});};}
- section.querySelector('#league-show-roster').onclick=async()=>{
-  introBox.hidden=true;roster.hidden=false;roster.className='notice';roster.textContent='Inschrijvingen laden…';
+ if(!showLeagueIntro){introBox.hidden=true;}
+ const reopen=document.createElement('button');reopen.type='button';reopen.className='auth-secondary league-reopen-intro';reopen.id='league-reopen-intro';reopen.textContent='Uitleg opnieuw bekijken';introBox.before(reopen);reopen.hidden=showLeagueIntro;reopen.onclick=()=>{introBox.hidden=false;introBox.scrollIntoView({behavior:'smooth',block:'start'});};
+ section.querySelector('#league-show-roster').onclick=async(event)=>{
+  if(event.isTrusted){introBox.hidden=true;reopen.hidden=false;}
   try{
    const r=await sb.rpc('app_get_league_signup_overview');if(r.error)throw r.error;
    const seasons=r.data?.seasons||[];
@@ -170,6 +171,7 @@ async function renderLeagueOverview(section){
    });
   }catch(e){roster.className='notice';roster.textContent='De League-inschrijvingen konden niet geladen worden: '+e.message;}
  };
+ await section.querySelector('#league-show-roster').click();
  async function loadRosterAgain(){section.querySelector('#league-show-roster').click();}
 }
 

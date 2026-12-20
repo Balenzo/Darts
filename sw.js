@@ -1,4 +1,4 @@
-const APP_VERSION = '7.10.35';
+const APP_VERSION = '7.10.36';
 const CACHE_PREFIX = 'balenzo-darts-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const PRECACHE = [
