@@ -987,13 +987,20 @@ body{background:var(--be-black);color:var(--be-white)}
 .dialog button.checkout-back{display:block;width:100%;min-height:54px;margin:0;padding:13px 18px;font-size:clamp(17px,2.2vh,22px);font-weight:800;background:linear-gradient(180deg,#33383d,#202326)!important;border:1px solid #ff941f!important;border-radius:8px;color:#fff!important;box-shadow:0 0 0 1px #0005 inset;}
 .dialog button.checkout-back:active{background:#ff941f!important;color:#111!important;}
 
-/* V7.10.34 – enlarge two-player scores without distorting numeral proportions. */
+/* V7.10.35 – enlarge only the numerals; keep the score panels unchanged. */
+.local-free-card,
+.match-scores .score-card{
+  container-type:inline-size;
+}
 .local-free-count-2 .local-free-score,
 .match-scores .match-score-value{
-  font-size:clamp(90px,min(22vh,25vw),148px)!important;
+  /* Viewport-based fallback for browsers without container query units. */
+  font-size:clamp(96px,min(28vh,30vw),210px)!important;
+  /* Scale to the actual score panel width so three digits stay inside the card. */
+  font-size:clamp(96px,min(28vh,61cqw),210px)!important;
   font-weight:300!important;
-  line-height:.96!important;
-  letter-spacing:-.045em!important;
+  line-height:1!important;
+  letter-spacing:-.035em!important;
   font-stretch:normal!important;
   transform:none!important;
   transform-origin:center;
