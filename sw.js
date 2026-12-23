@@ -1,4 +1,4 @@
-const APP_VERSION = '7.10.39';
+const APP_VERSION = '7.10.40';
 const CACHE_PREFIX = 'balenzo-darts-';
 const CACHE_NAME = `${CACHE_PREFIX}${APP_VERSION}`;
 const PRECACHE = [
@@ -11,8 +11,8 @@ const PRECACHE = [
   './notifications.js?v=7.10.29',
   './manifest.json',
   './tablet.html',
-  './tablet.css?v=7.10.39',
-  './tablet.js?v=7.10.39',
+  './tablet.css?v=7.10.40',
+  './tablet.js?v=7.10.40',
   './tablet-manifest.json',
   './hero.jpg',
   './logo.png',

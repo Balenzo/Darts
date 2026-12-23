@@ -1031,3 +1031,67 @@ body{background:var(--be-black);color:var(--be-white)}
  .mini-tactics-head>* ,.mini-tactics-row>*{min-height:clamp(40px,5vh,54px);font-size:clamp(15px,2vh,20px)}
  .mini-tactics-row span{font-size:clamp(19px,2.5vh,26px)}
 }
+
+
+/* V7.10.40 – Tactics: show all 13 targets plus the header without vertical scrolling. */
+.mini-board-tactics{
+  gap:clamp(2px,.45vh,4px)!important;
+  padding:clamp(2px,.4vh,4px)!important;
+  overflow:hidden!important;
+  min-height:0;
+}
+.mini-board-tactics .mini-player-grid{gap:4px;flex:0 0 auto;}
+.mini-board-tactics .mini-player{gap:1px;padding:4px 3px;border-radius:6px;min-height:0;}
+.mini-board-tactics .mini-player b{font-size:clamp(10px,1.35vh,13px);line-height:1.05;}
+.mini-board-tactics .mini-player strong{font-size:clamp(21px,3.1vh,29px);line-height:1;}
+.mini-board-tactics .mini-player small{font-size:clamp(8px,1vh,10px);line-height:1;}
+.mini-board-tactics .mini-turn{flex:0 0 auto;padding:5px 6px;font-size:clamp(11px,1.5vh,14px);line-height:1.1;}
+.mini-board-tactics .mini-tactics-board{
+  display:grid;
+  grid-template-rows:repeat(14,minmax(0,1fr));
+  flex:1 1 0;
+  min-height:0;
+  gap:2px;
+  padding:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+.mini-board-tactics .mini-tactics-head,
+.mini-board-tactics .mini-tactics-row{
+  grid-template-columns:minmax(90px,.72fr) repeat(auto-fit,minmax(110px,1fr));
+  min-height:0;
+  gap:2px;
+}
+.mini-board-tactics .mini-tactics-head>* ,
+.mini-board-tactics .mini-tactics-row>*{
+  display:grid;
+  place-items:center;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  padding:1px 3px;
+  font-size:clamp(10px,1.35vh,13px);
+  line-height:1;
+  overflow-wrap:anywhere;
+}
+.mini-board-tactics .mini-tactics-row>b{white-space:nowrap;}
+.mini-board-tactics .mini-tactics-row span{font-size:clamp(14px,1.8vh,18px);letter-spacing:1px;line-height:1;}
+.mini-board-tactics .mini-control-row{flex:0 0 auto;gap:4px;}
+.mini-board-tactics .mini-control-row select{min-height:32px;padding:3px 6px;font-size:clamp(11px,1.35vh,13px);}
+.mini-board-tactics .mini-actions{flex:0 0 auto;grid-template-columns:1fr 1fr;gap:4px;}
+.mini-board-tactics .mini-actions button{min-height:34px;padding:4px 6px;font-size:clamp(11px,1.4vh,14px);}
+.mini-board-tactics .mini-hint{flex:0 0 auto;margin:0;font-size:clamp(8px,1.05vh,10px);line-height:1.1;}
+.mini-board-tactics .last-visit{flex:0 0 auto;min-height:25px;padding:3px 6px;font-size:clamp(9px,1.15vh,11px);}
+.mini-board-tactics .last-visit b{font-size:clamp(8px,1vh,10px);}
+.mini-board-tactics .mini-footer{flex:0 0 auto;gap:4px;margin-top:0;}
+.mini-board-tactics .mini-footer button{min-height:32px;padding:4px 3px;font-size:clamp(9px,1.2vh,12px);}
+.mini-board-tactics .mini-winner{flex:0 0 auto;padding:5px;font-size:clamp(14px,2vh,19px);}
+.mini-board-tactics .status{flex:0 0 auto;min-height:10px;margin:0;font-size:8px;line-height:1;}
+@media(max-height:650px){
+  .mini-board-tactics .mini-player{padding:2px 3px;}
+  .mini-board-tactics .mini-turn{padding:3px 5px;}
+  .mini-board-tactics .mini-control-row select{min-height:28px;}
+  .mini-board-tactics .mini-actions button,.mini-board-tactics .mini-footer button{min-height:28px;}
+  .mini-board-tactics .mini-tactics-head>* ,.mini-board-tactics .mini-tactics-row>*{font-size:10px;}
+  .mini-board-tactics .mini-tactics-row span{font-size:13px;}
+}
