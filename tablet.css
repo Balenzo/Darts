@@ -1005,3 +1005,29 @@ body{background:var(--be-black);color:var(--be-white)}
   transform:none!important;
   transform-origin:center;
 }
+
+
+/* V7.10.37 – Cricket: explicitly register a missed dart. */
+.cricket-mult{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cricket-mult .cricket-miss{background:#71352d;border-color:#a95a45;color:#fff}
+.cricket-miss{touch-action:manipulation}
+
+/* V7.10.37 – Tactics: larger, readable target matrix and fixed two bull targets. */
+.mini-tactics-board{gap:5px;overflow-x:auto;padding:2px}
+.mini-tactics-head,.mini-tactics-row{grid-template-columns:minmax(76px,.72fr) repeat(auto-fit,minmax(88px,1fr));gap:4px}
+.mini-tactics-head>* ,.mini-tactics-row>*{min-height:clamp(34px,5vh,52px);display:grid;place-items:center;padding:8px 5px;font-size:clamp(14px,1.8vh,20px);line-height:1.15}
+.mini-tactics-row span{font-size:clamp(17px,2.2vh,24px);letter-spacing:3px}
+.tactics-bulls-note{margin:8px 0 0;padding:8px 10px;border:1px solid #6b4728;border-radius:8px;color:#ffbd75;text-align:center}
+#mini-mult:disabled{opacity:.55}
+
+
+/* V7.10.39 – Tactics: fixed targets 10–20 + both bulls, larger readable board. */
+.mini-tactics-board{gap:6px;overflow-x:auto;overflow-y:visible;padding:3px}
+.mini-tactics-head,.mini-tactics-row{grid-template-columns:minmax(90px,.72fr) repeat(auto-fit,minmax(110px,1fr));gap:5px}
+.mini-tactics-head>* ,.mini-tactics-row>*{min-height:clamp(42px,5.2vh,60px);display:grid;place-items:center;padding:9px 6px;font-size:clamp(16px,2.1vh,23px);line-height:1.15}
+.mini-tactics-row span{font-size:clamp(20px,2.7vh,29px);letter-spacing:3px}
+@media(max-width:700px){
+ .mini-tactics-head,.mini-tactics-row{grid-template-columns:minmax(76px,.72fr) repeat(auto-fit,minmax(92px,1fr));gap:4px}
+ .mini-tactics-head>* ,.mini-tactics-row>*{min-height:clamp(40px,5vh,54px);font-size:clamp(15px,2vh,20px)}
+ .mini-tactics-row span{font-size:clamp(19px,2.5vh,26px)}
+}
